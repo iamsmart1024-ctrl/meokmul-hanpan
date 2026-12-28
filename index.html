@@ -19,7 +19,7 @@ body { display:grid; place-items:center; user-select:none; -webkit-user-select:n
 #game { display:block; touch-action:none; } .front #game { transform:scale(var(--cover,1)); } canvas.pic { display:block; }
 .sheet { position:fixed; inset:0; display:grid; place-items:center; padding:max(16px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left)); overflow:auto; touch-action:pan-y; overscroll-behavior:contain; }
 #device,#menu { background:linear-gradient(100deg,rgba(248,235,207,.97) 0 44%,rgba(248,235,207,.8) 58%,rgba(248,235,207,0) 84%); justify-items:start; }
-#wait,#msg,#pause,#ai { background:rgba(22,19,26,.62); }
+#wait,#msg,#pause,#ai,#queue { background:rgba(22,19,26,.62); }
 .full { display:block; overflow-x:hidden; background:radial-gradient(circle at 18% 0,#fff6df 0,transparent 46%),radial-gradient(circle at 90% 100%,#efd29a 0,transparent 50%),#f5e2b8; }
 .wrap { width:100%; max-width:1180px; margin:0 auto; }
 .top { display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin-bottom:16px; } .top h2 { margin:0 auto 0 0; }
@@ -68,6 +68,12 @@ body.touch .pc, body:not(.touch) .mo { display:none; }
 .now { display:grid; grid-template-columns:92px 1fr; gap:2px 14px; align-items:center; } .now .pic { grid-row:1/3; } .now strong { font:400 30px/1.1 var(--disp); } .now strong span { margin-left:10px; } .plus { color:#23762f; } .minus { color:#b32a1a; }
 .chips { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0 0; } .chips span { background:#fffdf6; border:2px solid var(--line); border-radius:9px; padding:2px 9px; font-size:14px; font-weight:700; } .note { margin:12px 0 0; font-weight:700; } .gifts { display:flex; gap:10px; margin-top:10px; } .gifts .gift { background:#fff3c4; }
 @keyframes pop { 0% { transform:scale(.6); opacity:0; } 70% { transform:scale(1.06); } 100% { transform:none; opacity:1; } } .pop { animation:pop .35s ease-out both; }
+#result .foot { flex-wrap:wrap; } #next { flex:1; }
+/* 티어 */
+.sub { margin:16px 0 0; } .tiers { display:grid; grid-template-columns:repeat(8,1fr); gap:10px; margin-top:8px; } .tiers div { position:relative; display:grid; justify-items:center; text-align:center; padding:8px 4px 10px; border:2.5px solid var(--ink); border-radius:14px; background:var(--paper); font-size:13px; font-weight:700; } .tiers b { font:400 22px/1.2 var(--disp); } .tiers .no { background:#e6d8b8; } .tiers .no .pic { opacity:.6; } .tiers .on { background:linear-gradient(#ffdf7d,#f0b32c); box-shadow:0 4px 0 var(--ink); } .tiers i { font-style:normal; background:var(--ink); color:var(--cream); border-radius:8px; padding:1px 8px; margin-top:4px; }
+#myBadge { cursor:pointer; }
+#queue .pic { width:100% !important; height:auto !important; border:3px solid var(--ink); border-radius:14px; margin-bottom:14px; } #queue .line { grid-column:auto; margin-bottom:12px; font-size:16px; } .tip { font-size:14px; color:var(--mute); }
+#vs { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:5; pointer-events:none; width:min(640px,92vw); display:grid; grid-template-columns:1fr auto 1fr; gap:0 12px; align-items:center; background:linear-gradient(100deg,#f07a58 0 46%,#2a2330 46.2% 53.8%,#4a86dc 54%); border:3px solid var(--ink); border-radius:22px; padding:14px 18px; box-shadow:0 10px 0 rgba(0,0,0,.3); animation:vs .35s ease-out both; } @keyframes vs { from { transform:translate(-50%,-50%) scale(.7); opacity:0; } to { transform:translate(-50%,-50%); opacity:1; } } #vs div { display:grid; grid-template-columns:auto auto; justify-content:center; align-items:center; text-align:center; color:#fff; text-shadow:0 2px 0 var(--ink); } #vs strong,#vs span { grid-column:1/3; } #vs strong { font:400 28px/1.2 var(--disp); } #vs span { font-weight:700; font-size:15px; } #vs em { font:400 40px var(--disp); color:var(--gold); } #vs p { grid-column:1/4; justify-self:center; margin:10px 0 0; padding:3px 14px; border-radius:10px; background:var(--ink); color:var(--cream); font-size:14px; font-weight:700; }
 /* 놀이 중 */
 #stall,#ping { position:fixed; left:50%; transform:translateX(-50%); pointer-events:none; } #stall { top:40%; background:var(--ink); color:var(--cream); padding:12px 24px; font-size:20px; border-radius:12px; } #ping { bottom:3px; font-size:12px; color:#e6dff0; text-shadow:0 1px 2px #000; }
 #pad { position:fixed; inset:0; } #pad * { touch-action:none; } .zone { position:absolute; top:0; bottom:0; width:50%; } #zoneR { right:0; }
@@ -84,14 +90,16 @@ body.touch .pc, body:not(.touch) .mo { display:none; }
 @media (orientation:portrait) { body.touch #turn { display:grid; } }
 @media (min-height:481px) and (max-height:700px) { h1 { font-size:58px; } .lobby { gap:12px; } .tile div { padding:9px 14px 13px; gap:9px; } }
 @media (max-height:345px) { .tile .pic { display:none; } }
+@media (max-width:1000px) { .tiers { grid-template-columns:repeat(4,1fr); } }
 @media (max-height:480px) {
+  #queue .box { width:min(640px,100%); display:grid; grid-template-columns:240px 1fr; gap:0 20px; align-items:center; } #queue .pic { grid-row:1/6; margin:0; } #queue p { margin-bottom:8px; }
   input,button { height:40px; font-size:15px; } h1 { font-size:38px; } h2 { font-size:25px; } .lobby { width:min(620px,100%); margin-left:0; gap:9px; } .lobby h1 { display:none; } .who { grid-template-columns:62px 1fr auto; padding:6px 12px 8px 8px; } .who .pic { width:60px !important; height:60px !important; } .who input,.who button { height:34px; }
   .tile div { padding:9px 10px 12px; gap:8px; } .tile h3 { display:none; } #joinCode { padding:0 10px; } .dock button { height:36px; font-size:14px; padding:0 11px; }
   .pick button { height:120px; width:180px; font-size:23px; } .pick svg { height:44px; } .box { padding:16px 20px; } #code { font-size:42px; margin-bottom:4px; } .hero { grid-template-columns:104px 1fr; padding:10px 16px; } .hero .pic { width:104px !important; height:104px !important; } .hero h3 { font-size:28px; }
   .foe { grid-template-columns:74px 1fr auto; margin-bottom:8px; padding:6px 12px 6px 8px; } .foe .pic { width:74px !important; height:74px !important; } .lvs { margin-bottom:10px; } .lvs .pic { width:44px !important; height:44px !important; } .lvs button { padding:4px 4px 6px; font-size:18px; } .lvs small { font-size:12px; } #result { width:min(400px,50vw); right:max(12px,env(safe-area-inset-right)); } #result .foot { margin-top:10px; } .chips { margin-top:8px; } #emos button { width:54px; height:54px; }
 }
 @media (max-width:700px) and (orientation:portrait) { #device,#menu { background:rgba(248,235,207,.93); } .tiles,.cols { grid-template-columns:1fr; } .lvs { grid-template-columns:1fr 1fr; } #result { width:92vw; right:4vw; } }
-@media (prefers-reduced-motion:reduce) { button:active { transform:none; } .pop { animation:none; } }
+@media (prefers-reduced-motion:reduce) { button:active { transform:none; } .pop,#vs { animation:none; } }
 </style>
 </head>
 <body>
@@ -108,19 +116,20 @@ body.touch .pc, body:not(.touch) .mo { display:none; }
   <div class="who"><canvas class="pic" id="myBadge"></canvas><input id="name" maxlength="8" autocomplete="off" placeholder="이름 (여덟 글자까지)" aria-label="내 이름"><button id="openWear">꾸미기</button><div class="line"><span id="myTier"></span><div class="bar"><i id="myBar"></i></div><b id="myTro"></b></div></div>
   <div class="tiles">
     <div class="tile"><canvas class="pic" id="artFriend"></canvas><div><h3>친구와 대결</h3><button class="main" id="make">방 만들기</button><form id="joinForm"><input id="joinCode" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="방 코드" aria-label="친구가 준 방 코드"><button>들어가기</button></form><p id="joinHint" role="alert"></p></div></div>
-    <div class="tile"><canvas class="pic" id="artAi"></canvas><div><h3>AI와 대결</h3><button class="blue" id="ladder">트로피 도전</button><button id="solo">자유 연습</button></div></div>
+    <div class="tile"><canvas class="pic" id="artAi"></canvas><div><h3>트로피전</h3><button class="blue" id="ladder">상대 찾기</button><button id="solo">AI와 연습</button></div></div>
   </div>
   <div class="dock"><button id="openRank">트로피 길</button><button id="openBook">부적 도감</button><button id="openHelp">조작법</button><button id="change">기기 바꾸기</button><span id="ver"></span></div>
 </div></section>
 <section class="sheet" id="ai" hidden><div class="box">
-  <h2>자유 연습</h2><p>트로피는 그대로예요. 마음껏 겨뤄 보세요.</p>
+  <h2>AI와 연습</h2><p>트로피는 그대로예요. 마음껏 겨뤄 보세요.</p>
   <div class="lvs" id="lvs"></div><button id="aiBack">돌아가기</button>
 </div></section>
 <section class="sheet full" id="book" hidden><div class="wrap"><div class="top"><h2 id="bookTitle"></h2><div id="kinds"><button data-k="">전체</button><button data-k="공">공격</button><button data-k="붓">붓</button><button data-k="몸">몸</button></div><button id="closeBook">닫기</button></div><div id="bookList"></div></div><button class="main" id="try"></button></section>
 <section class="sheet full" id="rank" hidden><div class="wrap"><div class="top"><h2>트로피 길</h2><button class="closer">닫기</button></div>
   <div class="hero"><canvas class="pic" id="bigBadge"></canvas><h3 id="rankName"></h3><div class="line"><b id="rankTro"></b><div class="bar"><i id="rankBar"></i></div><span id="rankNext"></span></div><div class="stats" id="stats"></div></div>
-  <div class="road" id="road"></div>
-  <div class="cols"><div><h3>트로피는 이렇게 움직여요</h3><ul><li>강한 상대를 이기면 많이, 약한 상대를 이기면 조금 올라요.</li><li>연승, 압승, 오늘의 첫 승에는 덤이 붙어요. 실력보다 트로피가 낮으면 더 빨리 올라요.</li><li>져도 많이 버틸수록 덜 잃어요. 종이 계급에서는 하나도 안 잃어요.</li><li>은 계급까지는 한 번 오르면 떨어지지 않아요. 금부터는 강등 방패 3개가 지켜 줘요.</li><li>매달 새 시즌이 열려요. 금보다 높은 만큼의 절반이 깎이고, 받은 보상은 그대로 남아요.</li><li>첫 판이 끝난 뒤에 나가면 진 것으로 쳐요. 인터넷이 끊긴 건 치지 않아요.</li></ul></div>
+  <h3 class="sub">티어</h3><div class="tiers" id="tiers"></div>
+  <h3 class="sub">보상</h3><div class="road" id="road"></div>
+  <div class="cols"><div><h3>트로피는 이렇게 움직여요</h3><ul><li>트로피전은 지금 같이 돌리는 사람 중 트로피가 비슷한 상대와 붙어요. 25초 안에 없으면 내 실력에 맞는 AI가 나와요.</li><li>강한 상대를 이기면 많이, 약한 상대를 이기면 조금 올라요.</li><li>연승, 압승, 오늘의 첫 승에는 덤이 붙어요. 실력보다 트로피가 낮으면 더 빨리 올라요.</li><li>져도 많이 버틸수록 덜 잃어요. 종이 티어에서는 하나도 안 잃어요.</li><li>은 티어까지는 한 번 오르면 떨어지지 않아요. 금부터는 강등 방패 3개가 지켜 줘요.</li><li>매달 새 시즌이 열려요. 금보다 높은 만큼의 절반이 깎이고, 받은 보상은 그대로 남아요.</li><li>첫 판이 끝난 뒤에 나가면 진 것으로 쳐요. 인터넷이 끊긴 건 치지 않아요.</li></ul></div>
   <div><h3>친구 전적</h3><p id="rivals"></p><h3>지난 시즌</h3><p id="seasons"></p><h3>기록 옮기기</h3><p>트로피는 이 기기의 브라우저에만 저장돼요. 다른 기기로 옮기려면 코드를 복사해 거기에 붙여 넣으세요.</p><div class="acts"><button id="saveOut">코드 복사</button><button id="saveIn">코드 넣기</button></div><form id="saveForm" hidden style="margin-top:10px"><input id="saveCode" autocomplete="off" aria-label="기록 코드" placeholder="기록 코드 붙여 넣기"><button>옮기기</button></form><p id="saveHint" role="status"></p></div></div>
 </div></section>
 <section class="sheet full" id="wear" hidden><div class="wrap"><div class="top"><h2>꾸미기</h2><button class="closer">닫기</button></div><h3>모자</h3><div id="hats"></div><h3>이모티콘</h3><div class="road" id="myEmos" style="flex-wrap:wrap;overflow:visible"></div></div></section>
@@ -130,6 +139,7 @@ body.touch .pc, body:not(.touch) .mo { display:none; }
   <p id="waitText" role="status"></p>
   <div class="acts"><button id="copy">코드 복사</button><button id="cancel">취소</button></div>
 </div></section>
+<section class="sheet" id="queue" hidden><div class="box"><canvas class="pic" id="artQueue"></canvas><h2 id="queueTitle"></h2><p id="queueText" role="status"></p><div class="line"><div class="bar"><i id="queueBar"></i></div><b id="queueTime"></b></div><p class="tip">아무도 없으면 실력에 맞는 AI가 나와요.</p><button id="queueStop">그만 찾기</button></div></section>
 <section class="sheet" id="msg" hidden><div class="box"><h2 id="msgTitle"></h2><p id="msgText"></p><button id="msgOk">처음으로</button></div></section>
 <section class="sheet" id="help" hidden style="background:rgba(22,19,26,.62)"><div class="box" style="width:min(560px,100%)"><h2>조작법</h2>
   <div class="keys pc"><span><b>A D</b>이동</span><span><b>W</b>뛰기, 공중에서 한 번 더</span><span><b>S</b>내려가기</span><span><b>왼쪽 클릭</b>쏘기</span><span><b>오른쪽 클릭</b>붓으로 되받아치기</span><span><b>R</b>먹 채우기</span><span><b>1~8</b>이모티콘</span><span><b>T</b>채팅</span><span><b>Esc</b>잠깐 멈춤</span></div>
@@ -137,12 +147,13 @@ body.touch .pc, body:not(.touch) .mo { display:none; }
   <p style="margin-top:16px">한 판은 두 합을 먼저 따면 이겨요. 다섯 판을 먼저 이기면 최종 승리! 진 쪽은 부적을 하나 골라 더 세져서 돌아와요.</p><button class="closer">알겠어요</button></div></section>
 <section class="sheet" id="pause" hidden><div class="box"><h2>잠깐</h2><p id="pauseText"></p>
   <div class="acts"><button class="main" id="resume">계속하기</button><button id="sound">소리 끄기 (M)</button><button id="leave">나가기</button></div></div></section>
-<div id="result" class="box" hidden><h2 id="resTitle"></h2><div id="resBody"></div><div class="foot"><button class="main" id="again">한 번 더!</button><button id="resLeave">나가기</button></div></div>
+<div id="result" class="box" hidden><h2 id="resTitle"></h2><div id="resBody"></div><div class="foot"><button class="main" id="again">한 번 더!</button><button class="blue" id="next" hidden>새 상대 찾기</button><button id="resLeave">나가기</button></div></div>
 <div id="pad" hidden><div class="zone" id="zoneL"></div><div class="zone" id="zoneR"></div><div class="stick" id="stickL"><span></span></div><div class="stick" id="stickR"><span></span></div><button class="pbtn" id="btnJump">뛰기</button><button class="pbtn" id="btnBrush">붓</button><button id="btnPause" aria-label="잠깐 멈춤">Ⅱ</button></div>
 <button id="btnChat" aria-label="이모티콘과 채팅" hidden></button>
 <div id="talk" role="log" aria-label="채팅"></div>
 <div id="chat" hidden><div id="emos"></div><div id="quick"></div><form id="chatForm"><input id="chatText" maxlength="60" autocomplete="off" enterkeyhint="send" aria-label="친구에게 할 말" placeholder="친구에게 할 말"><button class="main">보내기</button><button type="button" id="chatClose">닫기</button></form></div>
 <div id="turn">휴대폰을 가로로<br>돌려 주세요</div>
+<div id="vs" hidden></div>
 <div id="stall" hidden>친구 화면이 잠깐 멈췄어요. 돌아오면 바로 이어져요</div>
 <div id="oops" role="status" hidden></div>
 <div id="ping"></div>
@@ -594,6 +605,8 @@ function stepPlayer(s, i, input, was, now) {
     const r = now[k];
     if (!s.bp[k] || r.k === ROPE || !hits(p, r)) continue;
     if (p.vx > 0) { p.x = r.x - p.hw; p.vx = 0; p.wall = 1; } else if (p.vx < 0) { p.x = r.x + r.w + p.hw; p.vx = 0; p.wall = -1; }
+    // 벽에 붙은 발판에 겹쳤으면 옆이 화면 밖이므로 발판 위로 올린다
+    if (p.x < p.hw || p.x > W - p.hw) { p.x = clamp(p.x, p.hw, W - p.hw); p.y = Math.max(-90, r.y - p.hh); p.wall = 0; if (p.vy > 0) p.vy = 0; }
   }
   if (p.wall) { p.wc = 6; p.wd = p.wall; } else if (p.wc > 0) p.wc--;
   if (p.ws > 0) { p.ws--; if (p.wall && rush > 7) { p.ws = 0; emit(s, 'crash', i, s.f, p.x + p.wall * p.hw, p.y, p.wall); hurt(s, i, s.pl[1 - i].st.crash, 1 - i, 0, 0, 0); hitstop(s, 45, p.dead); if (p.dead) return; } }
@@ -618,6 +631,7 @@ function stepPlayer(s, i, input, was, now) {
       p.x = ox; p.y = r.y + r.h + p.hh; p.vy = 0;
     }
   }
+  p.x = clamp(p.x, p.hw, W - p.hw);
   if (p.gr >= 0) { p.wall = p.wc = 0; if (wasAir && fallV > 6) emit(s, 'land', i, s.f, p.x, p.y + p.hh, fallV); }
 
   if (p.sl && p.gr >= 0) {
@@ -992,7 +1006,7 @@ function wallHit(s, b, k, now, x, y) {
 // 먹물 한판 - 온라인
 // 1) RollbackSession: 두 컴퓨터가 입력만 주고받고, 늦게 온 입력은 되감아 다시 계산한다.
 // 2) Link: 공개 PeerServer 중개로 서로를 찾은 뒤 WebRTC로 직접 연결한다.
-const NET_VERSION = 9;
+const NET_VERSION = 10;
 
 class RollbackSession {
   // opt: { me, seed, delay, send(packet), onEvent(ev), solo(state)=>input }
@@ -1136,7 +1150,7 @@ const newRoomCode = () => randomText(6, CODE_CHARS);
 const cleanCode = (t) => t.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
 
 class Link {
-  // on: { status(text), open(), fail(text), close(), ctl(msg), fast(msg) }
+  // on: { status(text), open(), fail(text), close(), ctl(msg), fast(msg) }. once면 다시 걸지 않고 바로 실패를 알린다
   constructor(on) { this.on = on; this.queue = []; this.done = false; this.up = false; this.tries = 0; }
   host(code) { this.isHost = true; this.peer = null; this.connect('meokmul-' + code); }
   join(code) {
@@ -1154,7 +1168,7 @@ class Link {
   }
   // 한 번 삐끗했다고 포기하지 않는다: 잠시 뒤 처음부터 다시 걸어 본다 (세 번까지)
   again(why) {
-    if (this.done || this.up) return; if (this.tries >= 3) { this.fail(why); return; }
+    if (this.done || this.up) return; if (this.once || this.tries >= 3) { this.fail(why); return; }
     this.tries++; clearTimeout(this.timer); this.shutBroker(); this.unpeer(); if (!this.isHost) this.on.status('다시 거는 중…');
     clearTimeout(this.redo); this.redo = setTimeout(() => { if (!this.done && !this.up) this.connect(this.isHost ? this.id : 'meokmul-g-' + randomText(12, CODE_CHARS)); }, 700 * this.tries);
   }
@@ -1169,7 +1183,7 @@ class Link {
       this.cid = 'dc_' + randomText(12, CODE_CHARS); this.makePeer();
       const offer = await this.pc.createOffer();
       await this.pc.setLocalDescription(offer);
-      this.tell({ type: 'OFFER', dst: this.peer, payload: this.wrap({ sdp: { type: 'offer', sdp: offer.sdp }, label: this.cid, reliable: false, serialization: 'binary' }) });
+      this.tell({ type: 'OFFER', dst: this.peer, payload: this.wrap({ sdp: { type: 'offer', sdp: offer.sdp }, label: this.cid, reliable: false, serialization: 'binary', ...(this.card ? { metadata: this.card } : {}) }) });
       this.arm();
     } else if (d.type === 'ID-TAKEN') this[this.tries ? 'again' : 'fail']('이미 쓰이는 방 코드예요. 방을 다시 만들어 주세요.');
     else if (d.type === 'EXPIRE' && !this.isHost && !this.up && d.src === this.peer) this.tries < 1 ? this.again('') : this.fail('그 코드의 방이 없어요. 코드를 다시 확인해 보세요.');
@@ -1184,7 +1198,7 @@ class Link {
       await this.flush();
     } else if (d.type === 'ANSWER' && !this.isHost && d.src === this.peer) {
       this.on.status('친구를 찾았어요. 연결하는 중…');
-      await this.pc.setRemoteDescription({ type: 'answer', sdp: d.payload.sdp.sdp });
+      await this.pc.setRemoteDescription({ type: 'answer', sdp: d.payload.sdp.sdp }); if (this.once) this.arm();
       await this.flush();
     } else if (d.type === 'CANDIDATE' && d.src === this.peer) { this.queue.push(d.payload.candidate); await this.flush(); }
   }
@@ -1195,13 +1209,13 @@ class Link {
   arm() {
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {
-      if (this.up || this.done) return; if (this.isHost) { this.unpeer(); this.on.status('wait'); return; } this.again('친구 컴퓨터와 직접 연결하지 못했어요. 회사·학교 인터넷이나 VPN이면 막힐 수 있으니, 다른 인터넷(예: 휴대폰 핫스팟)으로 다시 해 보세요.');
-    }, this.isHost ? 20000 : 13000);
+      if (this.up || this.done) return; if (this.isHost && !this.once) { this.unpeer(); this.on.status('wait'); return; } this.again('친구 컴퓨터와 직접 연결하지 못했어요. 회사·학교 인터넷이나 VPN이면 막힐 수 있으니, 다른 인터넷(예: 휴대폰 핫스팟)으로 다시 해 보세요.');
+    }, this.once ? (this.isHost || this.pc && this.pc.remoteDescription ? 14000 : 9000) : this.isHost ? 20000 : 13000);
   }
   makePeer() {
     const pc = this.pc = new RTCPeerConnection({ iceServers: ICE });
     pc.onicecandidate = (e) => { if (e.candidate) this.tell({ type: 'CANDIDATE', dst: this.peer, payload: this.wrap({ candidate: e.candidate.toJSON() }) }); };
-    pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') { if (this.up) this.drop(); else if (this.isHost) { this.unpeer(); this.on.status('wait'); } else this.again('친구 컴퓨터와 직접 연결하지 못했어요. 다른 인터넷으로 다시 해 보세요.'); } };
+    pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') { if (this.up) this.drop(); else if (this.isHost && !this.once) { this.unpeer(); this.on.status('wait'); } else this.again('친구 컴퓨터와 직접 연결하지 못했어요. 다른 인터넷으로 다시 해 보세요.'); } };
     this.ctl = pc.createDataChannel('ctl', { negotiated: true, id: 0 });
     this.fast = pc.createDataChannel('fast', { negotiated: true, id: 1, ordered: false, maxRetransmits: 0 });
     let n = 0;
@@ -1221,6 +1235,58 @@ class Link {
     this.done = true; clearTimeout(this.timer); clearTimeout(this.redo); this.shutBroker();
     if (this.pc) { const pc = this.pc; this.pc = null; pc.onconnectionstatechange = null; setTimeout(() => pc.close(), 50); }
   }
+}
+
+/* ---------- 트로피전 상대 찾기 ----------
+   따로 둔 서버가 없으므로 중개 서버의 이름표를 대기 자리로 쓴다. 트로피 구간마다 이름이 정해진 자리가 하나 있다.
+   · 내 구간 자리가 비었으면 내가 앉아 기다리고, 누가 앉아 있으면 그 사람에게 바로 연결을 건다
+   · 시간이 지나면 더 넓은 구간의 자리도 함께 잡는다. 구간 경계는 넓이마다 어긋나 있어 경계 양쪽 사람도 만난다
+   · 서로 동시에 걸면 표(k)가 작은 쪽이 받는다
+   · 정해진 시간 안에 아무도 없으면 on.none()으로 알린다 */
+const RINGS = [{ at: 0, w: 250, o: 0 }, { at: 5, w: 700, o: 350 }, { at: 11, w: 1500, o: 750 }], QUEUE_WAIT = 25;
+const ringOf = (t, r) => { const i = Math.floor((t + r.o) / r.w); return { i, from: Math.max(0, i * r.w - r.o), to: (i + 1) * r.w - r.o - 1 }; };
+class Queue {
+  // on: { tick(초, 구간), wire(link, isHost) → Link의 on, found(link), none(), fail(text) }
+  constructor(on, me) { this.on = on; this.me = me; this.k = randomText(10, CODE_CHARS); this.slots = RINGS.map(() => null); this.next = RINGS.map(r => r.at * 1000); this.link = null; this.done = false; this.t0 = performance.now(); this.bad = 0; this.skip = new Map(); this.limit = QUEUE_WAIT * 1000;
+    try { const w = new RTCPeerConnection(); w.createDataChannel('x'); w.createOffer().catch(() => {}).then(() => w.close()); } catch { /* 첫 연결이 느린 기기를 위한 준비 운동 */ }
+    this.timer = setInterval(() => this.tick(), 250); this.tick(); }
+  name(n) { return `meokmul-q${NET_VERSION}-${n}-${ringOf(this.me.t, RINGS[n]).i}`; }
+  tick() {
+    if (this.done) return; const ms = performance.now() - this.t0; let n = 0; RINGS.forEach((r, i) => { if (ms >= r.at * 1000) n = i; });
+    if (ms > this.limit && !this.link) { this.stop(); this.on.none(); return; }
+    this.on.tick(ms / 1000, ringOf(this.me.t, RINGS[n]));
+    if (!this.link) for (let i = 0; i <= n; i++) if (!this.slots[i] && ms >= this.next[i]) { this.sit(i); break; }
+  }
+  // 자리에 앉아 본다. 차 있으면 그 사람에게 건다
+  sit(n) {
+    const id = this.name(n), ws = new WebSocket(`${BROKER}&id=${id}&token=${randomText(10, CODE_CHARS)}`), s = this.slots[n] = { ws, held: false };
+    const free = (wait) => { if (this.slots[n] !== s) return; clearInterval(s.beat); ws.onclose = ws.onerror = ws.onmessage = null; ws.close(); this.slots[n] = null; this.next[n] = performance.now() - this.t0 + wait; };
+    s.free = free;
+    ws.onmessage = (m) => {
+      if (this.done || this.slots[n] !== s) return; let d; try { d = JSON.parse(m.data); } catch { return; }
+      if (d.type === 'OPEN') { s.held = true; this.bad = 0; s.beat = setInterval(() => { if (ws.readyState === 1) ws.send('{"type":"HEARTBEAT"}'); }, 5000); }
+      else if (d.type === 'ID-TAKEN') { free(900 + Math.random() * 1500); if (!this.link) this.call(id); }
+      else if (d.type === 'OFFER') this.answer(n, s, d);
+    };
+    ws.onerror = ws.onclose = () => { const held = s.held; free(1500); if (!held && ++this.bad > 5) { this.stop(); this.on.fail('중개 서버에 닿지 못했어요. 인터넷 연결을 확인하고 다시 해 보세요.'); } };
+  }
+  make(isHost) {
+    this.limit = Math.min(45000, Math.max(this.limit, performance.now() - this.t0 + 12000));     // 사람이 보였으니 AI로 넘어가는 시간을 조금 미룬다
+    const l = this.link = new Link(null), w = this.on.wire(l, isHost); l.once = true; l.isHost = isHost;
+    l.on = { ...w, status() {}, open: () => { this.stop(true); this.on.found(l); w.open(); }, fail: () => { if (this.link !== l) return; this.link = null; if (l.who) { const n = this.skip.get(l.who); this.skip.set(l.who, n === undefined ? 0 : performance.now() + 30000); } } };
+    return l;
+  }
+  call(id) { const l = this.make(false); l.card = { k: this.k, id: this.me.id }; l.peer = id; l.connect('meokmul-g-' + randomText(12, CODE_CHARS)); }
+  answer(n, s, d) {
+    const c = (d.payload && d.payload.metadata) || {}, k = String(c.k || ''), who = String(c.id || '').slice(0, 20);
+    if (!k || who === this.me.id || (this.skip.get(who) || 0) > performance.now()) return;
+    if (this.link) { if (this.link.isHost || this.link.pc && this.link.pc.remoteDescription || this.k > k) return; const o = this.link; this.link = null; o.close(); }
+    // 앉아 있던 자리의 접속을 그대로 넘겨받아 대답하고, 다른 자리는 비운다
+    this.slots[n] = null; clearInterval(s.beat); s.ws.onclose = s.ws.onerror = null; this.slots.forEach(q => q && q.free(3000)); this.next[n] = 0;
+    const l = this.make(true); l.who = who; l.id = this.name(n); l.ws = s.ws; const go = (q) => l.signal(q).catch(() => l.fail(''));
+    s.ws.onmessage = (m) => { let q; try { q = JSON.parse(m.data); } catch { return; } go(q); }; l.beat = setInterval(() => l.tell({ type: 'HEARTBEAT' }), 5000); go(d);
+  }
+  stop(keep) { this.done = true; clearInterval(this.timer); this.slots.forEach(q => q && q.free(0)); if (!keep && this.link) { const l = this.link; this.link = null; l.close(); } }
 }
 
 // AI 상대. 상대를 사람처럼 조금 늦게 보고(react), 본 것에서 앞일을 여러 갈래 돌려 본 뒤 가장 나은 길로 움직인다.
@@ -1471,7 +1537,7 @@ const Sound = (() => {
   };
 })();
 
-// 부적 일러스트, 이모티콘, 모자, 계급장. 100x100 칸(가운데가 0,0)에 그린다.
+// 부적 일러스트, 이모티콘, 모자, 티어장. 100x100 칸(가운데가 0,0)에 그린다.
 // 빛은 언제나 왼쪽 위에서 온다. 면마다 밝은 테·바탕·반그늘·그늘 네 단을 넣고, 외곽선은 면의 색을 어둡게 한 색으로 그늘 쪽이 굵다.
 const Art = (() => {
   const K = '#22142b', CR = '#fff3d9', RED = ['#ff8a68', '#dd4530', '#86201f'], BLU = ['#7fb4ff', '#2f68c8', '#1b3378'], GO = '#f6b93b', GD = '#b06d14', LEAF = '#5da04f', SKY = '#7cc4f0', ICE = '#c8ecff', INK = '#2a2148', WOOD = '#a8683a';
@@ -1827,7 +1893,7 @@ const Art = (() => {
   };
   function emote(X, k, a, b, size, who, t = 0) { if (!EM[k]) return; seed = 7; x = X; x.save(); x.translate(a, b); x.scale(size / 110, size / 110); EM[k](who === 1 ? BLU : RED, t); x.restore(); }
 
-  /* ---------- 계급 메달: 재료가 다른 도장 ---------- */
+  /* ---------- 티어 메달: 재료가 다른 도장 ---------- */
   const STUFF = [['#fffdf2', '#ecdfc0', '#b9a77f'], ['#ecc088', '#b8803f', '#6d451f'], ['#dfe4ea', '#949ca6', '#535b66'], ['#ffc09a', '#d0763f', '#7a3a18'], ['#ffffff', '#c3d2e4', '#6d829e'], ['#fff2a8', '#f2b930', '#a0660e'], ['#cffae0', '#48b886', '#17614a'], ['#ffb8e0', '#8a5cf0', '#2f2a80']], FIELD = [['#a8875a', '#5e4630'], ['#6a8a4a', '#2f4a2c'], ['#5a7aa0', '#26364e'], ['#4a8a94', '#1c3e4a'], ['#4a6ad0', '#1e2a6a'], ['#c04a3a', '#5e1626'], ['#2f5a8a', '#14234a'], ['#3a2a7a', '#120c34']];
   function badge(X, lg, a, b, size) {
     const c = STUFF[lg], g = FIELD[lg]; seed = lg * 97 + 5; x = X; x.save(); x.translate(a, b); x.scale(size / 118, size / 118);
@@ -1841,6 +1907,7 @@ const Art = (() => {
     if (lg === 7) { spark(-40, -34, 8); spark(42, -30, 6); spark(36, 34, 5); }
     x.restore();
   }
+  const medal = (X, lg, a, b, size) => { const k = size / 118; X.drawImage(keep('g' + lg, 140, 140, 70, 70, zoomOf(X) * k, () => badge(x, lg, 0, 0, 118)), a - 70 * k, b - 70 * k, 140 * k, 140 * k); };
   const cup = (X, a, b, size) => { x = X; x.save(); x.translate(a, b); x.scale(size / 50, size / 50); L('M-12 -14C-25 -15 -22 3 -8 3M12 -14C25 -15 22 3 8 3', GO, 3.4, 1); P('M-14 -19Q0 -16 14 -19C14 0 8 7 3 8.4V13Q8 14 9 19H-9Q-8 14 -3 13V8.4C-8 7 -14 0 -14 -19Z', GO, 1.6, 4); E(0, -18.6, 13.6, 3, '#ffe9a0', 1.2, 0, 1); star(0, -7, 5.4, '#fff3c0'); line('M-9 -12Q-9 -4 -5 2', 'rgba(255,255,255,.75)', 2.2); x.restore(); };
   /* ---------- 부적 그림 한 장 ---------- */
   let lay = null; const grain = () => { if (grain.c) return grain.c; const c = grain.c = document.createElement('canvas'), n = c.width = c.height = 128, q = c.getContext('2d'), d = q.createImageData(n, n); let s = 9; for (let i = 0; i < n * n; i++) { s = (s * 16807) % 2147483647; const v = s % 255; d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = v; d.data[i * 4 + 3] = 12; } q.putImageData(d, 0, 0); return c; };
@@ -1854,13 +1921,13 @@ const Art = (() => {
     x = X; x.save(); x.fillStyle = rad(w / 2, h * .46, Math.max(w, h) * .72, [[0, 'rgba(30,8,50,0)'], [.62, 'rgba(30,8,50,0)'], [1, 'rgba(30,8,50,.5)']]); x.fillRect(0, 0, w, h);
     x.globalCompositeOperation = 'overlay'; x.fillStyle = x.createPattern(grain(), 'repeat'); x.fillRect(0, 0, w, h); x.restore(); X.restore();
   }
-  return { card, emote, badge, cup, still, fighter, bird, man: (X, a, b, k, who, o) => { x = X; man(a, b, k, who ? BLU : RED, o); }, HATS: Object.keys(HATS), EMOTES: Object.keys(EM), has: (id) => !!SC[id], STUFF };
+  return { card, emote, badge, medal, cup, still, fighter, bird, man: (X, a, b, k, who, o) => { x = X; man(a, b, k, who ? BLU : RED, o); }, HATS: Object.keys(HATS), EMOTES: Object.keys(EM), has: (id) => !!SC[id], STUFF };
 })();
 
 // 트로피: 보이는 점수(트로피)와 숨은 실력 점수를 따로 굴린다. 화면과 무관해서 혼자 시험할 수 있다.
 //  · 상대는 숨은 실력으로 고르고, 트로피는 상대와의 차이로 오르내린다 (강한 상대를 이기면 많이, 약한 상대에게 지면 많이)
 //  · 실력보다 트로피가 낮으면 따라잡기 덤이 붙어 빨리 제자리를 찾는다
-//  · 낮은 계급은 덜 잃고, 은 계급까지는 한 번 오르면 안 떨어진다. 금부터는 방패 3개가 강등을 막는다
+//  · 낮은 티어는 덜 잃고, 은 티어까지는 한 번 오르면 안 떨어진다. 금부터는 방패 3개가 강등을 막는다
 //  · 달마다 새 시즌: 금 이상만 넘친 만큼의 절반이 깎인다. 받은 보상은 영원히 남는다
 const Rank = (() => {
   const LEAGUES = [['종이', 0], ['나무', 300], ['돌', 700], ['구리', 1200], ['은', 1800], ['금', 2500], ['옥', 3300], ['용왕', 4200]].map(([n, at]) => ({ n, at }));
@@ -1871,7 +1938,7 @@ const Rank = (() => {
   const cl = (v, a, b) => v < a ? a : v > b ? b : v, num = (v, d, a, b) => typeof v === 'number' && isFinite(v) ? cl(Math.round(v), a, b) : d;
   const month = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'), day = (d = new Date()) => month(d) + '-' + String(d.getDate()).padStart(2, '0');
   const league = (t) => { let k = 0; while (k < 7 && t >= LEAGUES[k + 1].at) k++; return k; };
-  // 계급 안의 단계 3→2→1
+  // 티어 안의 단계 3→2→1
   const tier = (t) => { const k = league(t); if (k === 7) return { k, d: 0, from: 4200, to: null, name: '용왕' }; const a = LEAGUES[k].at, w = (LEAGUES[k + 1].at - a) / 3, i = Math.min(2, Math.floor((t - a) / w)); return { k, d: 3 - i, from: Math.round(a + i * w), to: Math.round(a + (i + 1) * w), name: `${LEAGUES[k].n} ${3 - i}단계` }; };
   const blank = () => ({ v: 1, t: 0, best: 0, m: 1500, n: 0, w: 0, l: 0, ws: 0, top: 0, sh: 0, se: month(), sb: 0, day: '', hat: '', old: [], riv: {}, id: Math.random().toString(36).slice(2, 12) });
   function clean(o) {
@@ -1905,7 +1972,7 @@ const Rank = (() => {
       const grit = r.quit ? 0 : Math.min(Math.round(d * .5), r.mine * 2); if (grit > 0) rows.push(['끝까지 버팀', grit]);
     }
     let t = Math.max(0, p.t + rows.reduce((a, q) => a + q[1], 0)), saved = '';
-    if (league(t) < before.k) { if (before.k <= SAFE) { t = LEAGUES[before.k].at; saved = '계급은 안 떨어져요'; } else if (p.sh > 0) { p.sh--; t = LEAGUES[before.k].at; saved = `강등 방패가 막았어요 (남은 방패 ${p.sh}개)`; } }
+    if (league(t) < before.k) { if (before.k <= SAFE) { t = LEAGUES[before.k].at; saved = '티어는 안 떨어져요'; } else if (p.sh > 0) { p.sh--; t = LEAGUES[before.k].at; saved = `강등 방패가 막았어요 (남은 방패 ${p.sh}개)`; } }
     p.t = t; const k = league(t); if (k > before.k) p.sh = k > SAFE ? 3 : 0; p.best = Math.max(p.best, t); p.sb = Math.max(p.sb, t);
     return { rows, d: p.t - before.t, from: before.t, to: p.t, up: k > before.k, down: k < before.k, saved, gifts: ROAD.filter(q => q.at > before.best && q.at <= p.best) };
   }
@@ -2346,7 +2413,7 @@ const Render = (() => {
       c.fillStyle = 'rgba(28,25,28,.28)'; box(2, 13, 300, 70, 18); c.fill(); let g = c.createLinearGradient(at(0), 0, at(300), 0); g.addColorStop(0, 'rgba(255,250,236,.97)'); g.addColorStop(1, 'rgba(250,234,198,.92)'); c.fillStyle = g; c.strokeStyle = INKC; c.lineWidth = 3; box(0, 9, 300, 70, 18); c.fill(); c.stroke();
       g = c.createLinearGradient(0, 9, 0, 79); g.addColorStop(0, COLL[i]); g.addColorStop(1, COL[i]); c.fillStyle = g; box(0, 9, 72, 70, 18); c.fill(); c.stroke(); c.save(); box(1.5, 10.5, 69, 67, 16); c.clip(); const p = s.pl[i], low = !p.dead && p.hp < p.st.hp * .35;
       Art.still(c, at(36), 53, 1.12, i, { f: s.ph === PH_DRAFT ? 'n' : p.dead ? 'd' : struck[i] > 0 ? 'x' : low ? 'o' : s.pl[1 - i].dead ? 'w' : 'a', w: d, hat: v.hats && v.hats[i] }); c.restore();
-      text(v.names[i], at(84), 28, 19, INKC, i ? 'right' : 'left', SANS); if (v.tros && v.tros[i] !== null) { const t = String(v.tros[i]); text(t, at(288), 28, 16, '#7c4a08', i ? 'left' : 'right', SANS); Art.cup(c, at(288 - t.length * 9.5 - 14), 28, 21); }
+      text(v.names[i], at(84), 28, 19, INKC, i ? 'right' : 'left', SANS); if (v.tros && v.tros[i] !== null) { const t = String(v.tros[i]); text(t, at(288), 28, 16, '#7c4a08', i ? 'left' : 'right', SANS); Art.medal(c, Rank.league(v.tros[i]), at(288 - t.length * 9.5 - 18), 29, 34); }
       for (let k = 0; k < BOUTS_TO_WIN; k++) { const x = at(97 + k * 34), y = 58, on = k < s.bouts[i]; c.save(); c.translate(x, y); if (on) c.rotate(((k * 37) % 7 - 3) * .04); c.fillStyle = on ? COL[i] : '#e9d8b2'; rr(-13, -13, 26, 26, 7); c.fill(); c.lineWidth = 2; c.strokeStyle = on ? INKC : '#b79f72'; c.stroke(); if (on) { c.strokeStyle = CREAM; c.lineWidth = 3.6; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(-6, 0); c.lineTo(-2, 5); c.lineTo(6, -5); c.stroke(); } c.restore(); }
       for (let k = 0; k < FALLS_TO_WIN; k++) { const x = W / 2 - d * (20 + (FALLS_TO_WIN - 1 - k) * 27); c.beginPath(); c.arc(x, 30, 11, 0, 7); c.fillStyle = INKC; c.fill(); c.beginPath(); c.arc(x, 30, 8.5, 0, 7); c.fillStyle = k < s.falls[i] ? COLL[i] : '#efe1c0'; c.fill(); }
       p.cards.forEach((id, k) => { const x = at(16 + k * 33), y = 104; c.drawImage(thumb(id), x - 15, y - 15, 30, 30); c.strokeStyle = INKC; c.lineWidth = 2.2; rr(x - 15, y - 15, 30, 30, 7); c.stroke(); });
@@ -2444,7 +2511,7 @@ const Render = (() => {
 
   let touch = false;
   /* ---------- 내 기록 ---------- */
-  let prof = Rank.blank(), hats = ['', ''], tros = [null, null], rival = null, ranked = false, foe = null, settled = false, seasonNews = null;
+  let prof = Rank.blank(), hats = ['', ''], tros = [null, null], rival = null, ranked = false, foe = null, settled = false, seasonNews = null, ladder = false, quest = null;
   try { prof = Rank.clean(JSON.parse(localStorage.getItem('meokmul-save') || 'null')); } catch { /* 저장이 막혔거나 깨진 기록 */ }
   seasonNews = Rank.season(prof);
   function save() { try { localStorage.setItem('meokmul-save', JSON.stringify(prof)); } catch { /* 저장이 막힌 브라우저 */ } }
@@ -2453,7 +2520,8 @@ const Render = (() => {
   function pic(w, h, draw, el = document.createElement('canvas')) { const d = Math.min(2, devicePixelRatio || 1); el.className = 'pic'; el.width = w * d; el.height = h * d; if (el.id !== 'artFriend' && el.id !== 'artAi') { el.style.width = w + 'px'; el.style.height = h + 'px'; } const x = el.getContext('2d'); x.scale(d, d); draw(x); return el; }
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
   /* ---------- 화면 전환 ---------- */
-  const screens = ['device', 'menu', 'wait', 'msg', 'pause', 'book', 'ai', 'rank', 'wear', 'help'];
+  const screens = ['device', 'menu', 'wait', 'msg', 'pause', 'book', 'ai', 'rank', 'wear', 'help', 'queue'];
+  const pal = () => ladder ? '상대' : '친구';     // 트로피전에서 만난 사람은 친구가 아니다
   function show(id) { closeChat(); screens.forEach(s => $(s).hidden = s !== id); document.body.classList.toggle('playing', !id); document.body.classList.toggle('front', id === 'menu' || id === 'device'); if (id) $('result').hidden = true; if (id === 'menu') { card(); if (seasonNews) { const q = seasonNews; seasonNews = null; if (q.from) message(`지난 시즌 최고 트로피는 ${q.top}개였어요. ${q.to < q.from ? `${q.from}개에서 ${q.to}개로 조정하고 새로 시작해요.` : '트로피는 그대로 이어져요.'}`, '새 시즌이 열렸어요!'); } } }
   function message(t, title = '연결이 안 됐어요') { $('msgTitle').textContent = title; $('msgText').textContent = t; show('msg'); }
   const cleanName = (t) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 8);
@@ -2462,16 +2530,16 @@ const Render = (() => {
 
   function startDemo() {
     closeChat(); $('talk').textContent = ''; Render.hush();
-    mode = 'demo'; me = 0; names = ['주홍', '쪽빛']; ranked = false; hats = ['gat', 'horn']; tros = [null, null]; const easy = { think: 2, look: 34, ms: 1.6 }; demoBot = makeBot(0, .7, easy); bot = makeBot(1, .7, easy);
+    mode = 'demo'; me = 0; names = ['주홍', '쪽빛']; ranked = ladder = false; hats = ['gat', 'horn']; tros = [null, null]; const easy = { think: 2, look: 34, ms: 1.6 }; demoBot = makeBot(0, .7, easy); bot = makeBot(1, .7, easy);
     const seed = (Math.random() * 2 ** 32) >>> 0;
     sess = new RollbackSession({ me: 0, seed, solo: (s) => bot(s), onEvent: (e) => Render.onEvent(e) });
     acc = 0; Sound.mood(0);
   }
   const LV = [['순한맛', .4, 'straw', '처음이라면'], ['매운맛', .65, 'flower', '손이 풀렸다면'], ['불맛', .85, 'horn', '꽤 한다면'], ['지옥맛', 1, 'dragon', '봐주지 않아요']];
   // 트로피 도전은 내 숨은 실력에 맞는 AI가, 자유 연습은 고른 세기의 AI가 나온다
-  function newFoe(k) { if (ranked) { foe = Rank.foe(prof); names[1] = foe.name; hats[1] = foe.hat; tros = [prof.t, foe.t]; } else { const q = LV[k]; foe = { lv: q[1], k }; names[1] = q[0] + ' AI'; hats[1] = q[2]; tros = [null, null]; } bot = makeBot(1, foe.lv, touch ? { ms: 2.4 } : null); }
+  function newFoe(k) { if (ranked) { foe = Rank.foe(prof); names[1] = foe.name + ' AI'; hats[1] = foe.hat; tros = [prof.t, foe.t]; } else { const q = LV[k]; foe = { lv: q[1], k }; names[1] = q[0] + ' AI'; hats[1] = q[2]; tros = [null, null]; } bot = makeBot(1, foe.lv, touch ? { ms: 2.4 } : null); }
   function startPractice(k = 1, rank = false) {
-    saveName(); Sound.init(); mode = 'solo'; me = 0; ranked = rank; names = [myName(), '']; hats = [prof.hat, '']; newFoe(k);
+    saveName(); Sound.init(); mode = 'solo'; me = 0; ladder = false; ranked = rank; names = [myName(), '']; hats = [prof.hat, '']; newFoe(k);
     sess = new RollbackSession({ me: 0, seed: (Math.random() * 2 ** 32) >>> 0, solo: (s) => bot(s), onEvent: heard, onError: oops });
     begin();
   }
@@ -2488,7 +2556,7 @@ const Render = (() => {
     });
     begin();
   }
-  function begin() { settled = false; $('talk').textContent = ''; Render.hush(); acc = 0; okLeft = 0; keySel = 0; keys.clear(); mouse.l = mouse.r = false; Pad.reset(); Sound.mood(1); show(null); if (document.activeElement) document.activeElement.blur(); hold(); setTimeout(Render.resize, 350); }
+  function begin() { settled = false; $('stall').textContent = `${pal()} 화면이 잠깐 멈췄어요. 돌아오면 바로 이어져요`; if (mode === 'net' || ranked) versus(); $('talk').textContent = ''; Render.hush(); acc = 0; okLeft = 0; keySel = 0; keys.clear(); mouse.l = mouse.r = false; Pad.reset(); Sound.mood(1); show(null); if (document.activeElement) document.activeElement.blur(); hold(); setTimeout(Render.resize, 350); }
   function heard(e) {
     if (document.hidden) { if (e.type === 'map') Render.onEvent(e); return; }      // 가려진 동안엔 효과를 쌓지 않는다
     Render.onEvent(e); if (e.type === 'hurt' && e.v >= 3) Sound.play(e.who === me ? 'ouch' : 'hit', e.v); if (e.type === 'hit') return;
@@ -2501,7 +2569,7 @@ const Render = (() => {
   const quitting = () => sess && !settled && (mode === 'net' || ranked) && sess.state.ph !== PH_OVER && sess.state.bouts[0] + sess.state.bouts[1] > 0;
   function settle(win, quit = false) {
     if (settled) return null; settled = true; if (mode !== 'net' && !ranked) return null;
-    const [mine, his] = score(), o = mode === 'net' ? rival : foe, r = Rank.apply(prof, { win, mine, his, t: o.t, m: o.m, quit }); r.riv = mode === 'net' ? Rank.rival(prof, rival.id, rival.name, win) : null; save(); return r;
+    const [mine, his] = score(), o = mode === 'net' ? rival : foe, r = Rank.apply(prof, { win, mine, his, t: o.t, m: o.m, quit }); r.riv = mode === 'net' && !ladder ? Rank.rival(prof, rival.id, rival.name, win) : null; save(); return r;
   }
   const gift = (q, on) => { const d = el('div', 'gift' + (on ? '' : ' no')); d.append(pic(84, 84, x => q.kind === 'hat' ? Art.man(x, 42, 58, .98, 0, { hat: q.id, f: 'h', nolegs: 1 }) : Art.emote(x, q.id, 42, 44, 82, 0, 20)), el('div', '', Rank.NAME[q.id] || ''), el('em', '', q.kind === 'hat' ? '모자' : '이모티콘')); return d; };
   const bar = (i, t) => { const q = Rank.tier(t); i.style.width = q.to ? (t - q.from) / (q.to - q.from) * 100 + '%' : '100%'; return q; };
@@ -2509,24 +2577,23 @@ const Render = (() => {
     const r = settle(win), B = $('resBody'); B.textContent = ''; $('resTitle').textContent = win ? '이겼어요!' : '아쉽게 졌어요';
     if (r) {
       const q = Rank.tier(r.to), n = el('div', 'now'), st = el('strong', '', q.name), d = el('span', r.d < 0 ? 'minus' : 'plus', (r.d >= 0 ? '+' : '−') + Math.abs(r.d)), ln = el('div', 'line'), b = el('div', 'bar'), i = el('i'), tx = el('b', '', String(r.from));
-      st.append(d); b.append(i); ln.append(tx, b); n.append(pic(92, 92, x => Art.badge(x, q.k, 46, 48, 92)), st, ln); B.append(n); if (r.up) { n.firstChild.classList.add('pop'); setTimeout(() => Sound.play('rankup'), 500); }
+      st.append(d); b.append(i); ln.append(tx, b); n.append(pic(92, 92, x => Art.badge(x, q.k, 46, 49, 79)), st, ln); B.append(n); if (r.up) { n.firstChild.classList.add('pop'); setTimeout(() => Sound.play('rankup'), 500); }
       const t0 = performance.now(), roll = () => { const u = Math.min(1, (performance.now() - t0) / 900), t = Math.round(r.from + (r.to - r.from) * (1 - Math.pow(1 - u, 3))); tx.textContent = t; bar(i, t); if (u < 1 && n.isConnected) requestAnimationFrame(roll); }; roll();
-      const c = el('div', 'chips'); for (const [k, v] of r.rows) c.append(el('span', '', `${k} ${v > 0 ? '+' : '−'}${Math.abs(v)}`)); if (!r.rows.length) c.append(el('span', '', '종이 계급은 져도 안 잃어요')); B.append(c);
+      const c = el('div', 'chips'); for (const [k, v] of r.rows) c.append(el('span', '', `${k} ${v > 0 ? '+' : '−'}${Math.abs(v)}`)); if (!r.rows.length) c.append(el('span', '', '종이 티어는 져도 안 잃어요')); B.append(c);
       if (r.up) B.append(el('p', 'note plus', `${q.name}${q.d ? '로' : '으로'} 올라섰어요!`)); if (r.down) B.append(el('p', 'note minus', `${q.name}로 내려갔어요`)); if (r.saved) B.append(el('p', 'note', r.saved));
       if (r.riv) B.append(el('p', 'note', `${names[1 - me]} 상대로 ${r.riv.w}승 ${r.riv.l}패${Math.abs(r.riv.s) > 1 ? ` · ${Math.abs(r.riv.s)}${r.riv.s > 0 ? '연승' : '연패'} 중` : ''}`));
       if (r.gifts.length) { B.append(el('p', 'note', '새 보상을 받았어요')); const g = el('div', 'gifts'); r.gifts.slice(0, 3).forEach(q => { const e = gift(q, true); e.classList.add('pop'); g.append(e); }); B.append(g); }
       if (mode === 'net' && link) link.sendCtl({ t: 'me', p: mine() }); tros[me] = prof.t;
     } else B.append(el('p', '', win ? '더 매운 상대에게도 도전해 보세요.' : '부적을 바꿔 가며 다시 겨뤄 보세요.'));
-    $('again').disabled = false; $('again').textContent = '한 번 더!'; $('result').hidden = false; $('result').scrollTop = 0; closeChat();
+    $('again').disabled = false; $('again').hidden = ranked; $('next').hidden = !(ranked || ladder); $('again').textContent = '한 번 더!'; $('result').hidden = false; $('result').scrollTop = 0; closeChat();
   }
   const mine = () => ({ id: prof.id, t: prof.t, m: prof.m, hat: prof.hat });
   // 친구가 보낸 값은 범위를 확인하고 쓴다
   function meet(p, name) { const o = p && typeof p === 'object' ? p : {}, n = (v, d) => typeof v === 'number' && isFinite(v) ? clamp(Math.round(v), 0, 9999) : d; rival = { id: String(o.id || ''), name, t: n(o.t, 0), m: n(o.m, 1500) }; hats[1 - me] = Art.HATS.includes(o.hat) ? o.hat : ''; hats[me] = prof.hat; tros[me] = prof.t; tros[1 - me] = rival.t; }
 
-  function openLink(isHost, code) {
-    saveName(); Sound.init();
+  function wire(l, isHost, code) {
     let greeted = false;
-    const l = link = new Link({
+    return {
       status: (t) => {
         if (link !== l) return;
         if (t === 'wait') { $('code').textContent = code; $('waitText').textContent = '이 코드를 친구에게 알려 주세요. 친구가 들어오면 바로 시작해요.'; $('codeBox').hidden = false; }
@@ -2539,7 +2606,7 @@ const Render = (() => {
         if (m.t === 'hi' && !greeted) {
           greeted = true;
           if (m.v !== NET_VERSION) { l.sendCtl({ t: 'hi', v: NET_VERSION }); link = null; setTimeout(() => l.close(), 100); startDemo(); message('두 사람의 게임 버전이 달라요. 둘 다 페이지를 새로고침한 뒤 다시 해 보세요.'); return; }
-          const other = cleanName(m.name) || '친구';
+          const other = cleanName(m.name) || pal();
           me = isHost ? 0 : 1; names = isHost ? [myName(), other] : [other, myName()];
           if (names[0] === names[1]) names[1] += '2';
           ranked = false; meet(m.p, names[1 - me]); if (isHost) { const seed = crypto.getRandomValues(new Uint32Array(1))[0]; l.sendCtl({ t: 'go', seed }); startOnline(seed); }
@@ -2549,18 +2616,47 @@ const Render = (() => {
         else if (m.t === 'fix' && !isHost && sess) sess.adopt(m.snap);
         else if (m.t === 'me' && mode === 'net') meet(m.p, names[1 - me]);
         else if (m.t === 'emo' && mode === 'net') { if (roomy()) emote(1 - me, String(m.k)); }
-        else if (m.t === 'chat' && mode === 'net') { if (roomy()) speak(1 - me, m.s); }
+        else if (m.t === 'chat' && mode === 'net') { if (roomy() && (!ladder || QUICK.includes(m.s))) speak(1 - me, m.s); }
         else if (m.t === 'bye') { l.close(); left(l, true); }
       },
       fast: (p) => { if (link === l && mode === 'net' && sess) { lastPacket = performance.now(); sess.receive(p); } },
       fail: (t) => { if (link !== l) return; link = null; startDemo(); message(t); },
       close: () => left(l),
-    });
+    };
+  }
+  function openLink(isHost, code) {
+    saveName(); Sound.init(); ladder = false; const l = link = new Link(null); l.on = wire(l, isHost, code);
     $('code').textContent = '';
     isHost ? l.host(code) : l.join(code);
   }
   // 친구가 스스로 나갔으면(bye) 이긴 것으로, 인터넷이 끊긴 거면 없던 일로 한다
-  function left(l, bye) { if (link !== l) return; const r = bye && mode === 'net' && quitting() ? settle(true, true) : null; link = null; startDemo(); message(r ? `친구가 나가서 이긴 것으로 쳤어요. 트로피 +${r.d}` : bye ? '친구가 나갔어요. 방을 새로 만들어 다시 만나세요.' : '인터넷이 끊겼어요. 트로피는 그대로예요. 방을 새로 만들어 다시 만나세요.', bye ? '친구가 나갔어요' : '친구와 연결이 끊겼어요'); }
+  function left(l, bye) {
+    if (link !== l) return; const who = pal(), lad = ladder, met = mode === 'net', shown = !$('result').hidden;
+    if (lad && !met) { link = null; startQueue(); return; }                      // 인사도 하기 전에 끊겼으면 다시 찾는다
+    if (lad && shown) { link = null; startDemo(); $('again').disabled = true; $('again').textContent = '상대가 나갔어요'; return; }
+    const r = bye && mode === 'net' && quitting() ? settle(true, true) : null; link = null; startDemo(); message(r ? `${who}가 나가서 이긴 것으로 쳤어요. 트로피 +${r.d}` : bye ? lad ? '첫 판이 끝나기 전이라 트로피는 그대로예요.' : '친구가 나갔어요. 방을 새로 만들어 다시 만나세요.' : `인터넷이 끊겼어요. 트로피는 그대로예요. ${lad ? '상대를 다시 찾아보세요.' : '방을 새로 만들어 다시 만나세요.'}`, bye ? `${who}가 나갔어요` : `${lad ? '상대' : '친구'}와 연결이 끊겼어요`);
+  }
+
+  /* ---------- 트로피전: 지금 돌리는 사람끼리, 없으면 실력에 맞는 AI ---------- */
+  function startQueue() {
+    if (quest) return; saveName(); Sound.init(); hold(); startDemo();
+    pic(300, 118, x => { scene(x, 300, 118, '#cfe6ff', '#4d82c4'); Art.man(x, 88, 80, 1.36, 0, { f: 'a', w: 1, hat: prof.hat, ra: [23, -6] }); x.save(); x.globalAlpha = .35; Art.man(x, 212, 80, 1.36, 1, { f: 'n', w: -1 }); x.restore(); Art.medal(x, Rank.league(prof.t), 150, 58, 58); }, $('artQueue'));
+    $('queueTitle').textContent = '상대 찾는 중'; $('queueText').textContent = `내 트로피 ${prof.t}`; $('queueTime').textContent = '0초'; $('queueBar').style.width = '0'; show('queue');
+    quest = new Queue({
+      tick: (s, r) => { $('queueText').textContent = `내 트로피 ${prof.t}. ${r.from}~${r.to}개인 사람을 찾고 있어요`; $('queueTime').textContent = `${Math.floor(s)}초`; $('queueBar').style.width = Math.min(100, s / QUEUE_WAIT * 100) + '%'; },
+      wire: (l, isHost) => wire(l, isHost, ''),
+      found: (l) => { quest = null; link = l; ladder = true; $('queueTitle').textContent = '상대를 찾았어요!'; $('queueText').textContent = '곧 시작해요'; $('queueBar').style.width = '100%'; Sound.play('go'); if (touch && navigator.vibrate) navigator.vibrate(120); },
+      none: () => { quest = null; startPractice(0, true); },
+      fail: (t) => { quest = null; message(t); },
+    }, { t: prof.t, id: prof.id });
+  }
+  function stopQueue() { if (quest) { quest.stop(); quest = null; } if (link) { const l = link; link = null; l.close(); } startDemo(); show('menu'); }
+  // 시작할 때 두 사람의 티어를 크게 보여 준다
+  let vsT = 0;
+  function versus() {
+    const B = $('vs'); B.textContent = ''; for (const i of [0, 1]) { const q = Rank.tier(tros[i] || 0), d = el('div', 'v' + i); d.append(pic(110, 118, x => Art.man(x, 55, 78, 1.4, i, { f: 'a', w: i ? -1 : 1, hat: hats[i] })), pic(74, 74, x => Art.badge(x, q.k, 37, 40, 62)), el('strong', '', names[i]), el('span', '', `${q.name} · 트로피 ${tros[i] || 0}`)); B.append(d); if (!i) B.append(el('em', '', '대')); }
+    if (ranked) B.append(el('p', '', '지금 비슷한 상대가 없어서 실력에 맞는 AI가 나왔어요')); B.hidden = false; clearTimeout(vsT); vsT = setTimeout(() => B.hidden = true, 2600);
+  }
 
   /* ---------- 모바일 조작 ----------
      왼쪽 절반: 누른 자리에 이동 막대 (위로 밀면 뛰기, 아래로 밀면 내려가기)
@@ -2709,12 +2805,14 @@ const Render = (() => {
   addEventListener('popstate', () => { if (!touch) return; guardBack(); if (inGame()) $('btnPause').onclick(); });
 
   /* ---------- 채팅 ---------- */
+  // 모르는 사람과 붙는 트로피전에서는 정해진 말과 이모티콘만 오간다
+  const QUICK = ['ㅋㅋㅋㅋㅋ', '덤벼!', '아야!!', '살려 줘…', '이게 뭐야?!', '잘했어!', '한 판 더!', '미안 ㅎㅎ'];
   let heardAt = [], sentAt = 0, chatty = null;
   const roomy = () => { const n = performance.now(); heardAt = heardAt.filter(x => n - x < 3000); return heardAt.length < 8 && heardAt.push(n); };
   function emote(who, k) { if (!Art.EMOTES.includes(k)) return; Render.emote(who, k); Sound.play('emote', Art.EMOTES.indexOf(k)); }
   function sendEmote(k) { const n = performance.now(); if (n - sentAt < 500 || !Rank.has(prof, 'emote', k) || !inGame()) return; sentAt = n; emote(me, k); if (link) link.sendCtl({ t: 'emo', k }); else if (Math.random() < .6) chatty = { f: sess.state.f + 45 + Math.random() * 50, k: ['laugh', 'tease', 'angry', 'best', 'shock', 'cool', 'love'][Math.floor(Math.random() * 7)] }; }
   const cleanTalk = (t) => String(t || '').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]+/g, ' ').trim().slice(0, 60);
-  function openChat() { const net = mode === 'net'; $('chatForm').hidden = $('quick').hidden = !net; $('emos').textContent = ''; const list = Rank.emotes(prof); list.forEach((k, i) => { const b = el('button'), j = i - Math.max(0, list.length - 8); b.type = 'button'; b.setAttribute('aria-label', Rank.NAME[k] || '이모티콘 ' + (i + 1)); b.append(pic(50, 50, x => Art.emote(x, k, 25, 26, 50, me, 20))); if (!touch && j >= 0) b.append(el('kbd', '', j + 1)); b.onclick = () => { sendEmote(k); closeChat(); }; $('emos').append(b); }); if (!net) { const b = el('button', '', '닫기'); b.type = 'button'; b.onclick = closeChat; $('emos').append(b); } keys.clear(); taps.clear(); mouse.l = mouse.r = false; Pad.reset(); $('chat').hidden = false; $('chatText').value = ''; if (!touch && net) $('chatText').focus(); }
+  function openChat() { const net = mode === 'net'; const free = net && !ladder; $('quick').hidden = !net; $('chatForm').hidden = !free; $('emos').textContent = ''; const list = Rank.emotes(prof); list.forEach((k, i) => { const b = el('button'), j = i - Math.max(0, list.length - 8); b.type = 'button'; b.setAttribute('aria-label', Rank.NAME[k] || '이모티콘 ' + (i + 1)); b.append(pic(50, 50, x => Art.emote(x, k, 25, 26, 50, me, 20))); if (!touch && j >= 0) b.append(el('kbd', '', j + 1)); b.onclick = () => { sendEmote(k); closeChat(); }; $('emos').append(b); }); if (!free) { const b = el('button', '', '닫기'); b.type = 'button'; b.onclick = closeChat; $('emos').append(b); } keys.clear(); taps.clear(); mouse.l = mouse.r = false; Pad.reset(); $('chat').hidden = false; $('chatText').value = ''; if (!touch && free) $('chatText').focus(); }
   function closeChat() { if ($('chat').hidden) return; $('chat').hidden = true; $('chatText').blur(); if (touch) setTimeout(() => { scrollTo(0, 0); Render.resize(); }, 350); }
   function speak(who, raw) {
     const s = cleanTalk(raw); if (!s) return; Render.say(who, s); if (who !== me) Sound.play('chat');
@@ -2724,7 +2822,7 @@ const Render = (() => {
   function send(raw) { const s = cleanTalk(raw), n = performance.now(); if (s && link && mode === 'net' && n - sentAt > 300) { sentAt = n; link.sendCtl({ t: 'chat', s }); speak(me, s); } closeChat(); }
   $('chatForm').onsubmit = (e) => { e.preventDefault(); send($('chatText').value); };
   $('btnChat').onclick = () => $('chat').hidden ? openChat() : closeChat(); $('chatClose').onclick = closeChat;
-  for (const t of ['ㅋㅋㅋㅋㅋ', '덤벼!', '아야!!', '살려 줘…', '이게 뭐야?!', '잘했어!', '한 판 더!', '미안 ㅎㅎ']) { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => send(t); $('quick').append(b); }
+  for (const t of QUICK) { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => send(t); $('quick').append(b); }
 
   /* ---------- 부적 도감 ---------- */
   const chosen = []; let kind = '';
@@ -2759,21 +2857,22 @@ const Render = (() => {
   $('make').onclick = () => openLink(true, newRoomCode());
   $('joinForm').onsubmit = (e) => { e.preventDefault(); const c = cleanCode($('joinCode').value); if (c.length !== 6) { $('joinHint').textContent = '방 코드는 여섯 글자예요.'; $('joinCode').focus(); return; } $('joinHint').textContent = ''; openLink(false, c); };
   $('joinCode').oninput = (e) => { const c = cleanCode(e.target.value); if (c !== e.target.value) e.target.value = c; };
-  $('solo').onclick = () => show('ai'); $('aiBack').onclick = () => show('menu'); $('ladder').onclick = () => startPractice(0, true);
+  $('solo').onclick = () => show('ai'); $('aiBack').onclick = () => show('menu'); $('ladder').onclick = startQueue; $('queueStop').onclick = stopQueue; $('next').onclick = () => { toMenu(); startQueue(); }; $('myBadge').onclick = () => $('openRank').click();
   LV.forEach(([n, , hat, d], k) => { const b = el('button'); b.append(pic(84, 84, x => Art.man(x, 42, 62, 1.02, 1, { hat, f: ['h', 'n', 'a', 'm'][k], nolegs: 1 })), el('span', '', n), el('small', '', d)); b.onclick = () => startPractice(k); $('lvs').append(b); });
-  const rematch = () => { if ($('result').hidden || $('again').disabled) return; okLeft = 4; if (mode === 'net') { $('again').disabled = true; $('again').textContent = '친구 기다리는 중…'; } };
+  const rematch = () => { if ($('result').hidden) return; if ($('again').hidden) { $('next').click(); return; } if ($('again').disabled) return; okLeft = 4; if (mode === 'net') { $('again').disabled = true; $('again').textContent = `${pal()} 기다리는 중…`; } };
   $('again').onclick = rematch; $('resLeave').onclick = toMenu;
   $('openRank').onclick = () => { drawRank(); show('rank'); $('rank').scrollTop = 0; }; $('openWear').onclick = () => { saveName(); drawWear(); show('wear'); $('wear').scrollTop = 0; }; $('openHelp').onclick = () => show('help');
   document.querySelectorAll('.closer').forEach(b => b.onclick = () => show('menu'));
   // 첫 화면의 내 카드와 두 갈래 그림
   function card() {
-    const q = bar($('myBar'), prof.t); $('myTier').textContent = q.name; $('myTro').textContent = `트로피 ${prof.t}`; pic(84, 84, x => { Art.badge(x, q.k, 42, 44, 84); }, $('myBadge'));
+    const q = bar($('myBar'), prof.t); $('myTier').textContent = q.name; $('myTro').textContent = `트로피 ${prof.t}`; pic(84, 84, x => { Art.badge(x, q.k, 42, 45, 72); }, $('myBadge'));
     const H = innerHeight <= 480 ? 66 : 118, z = H / 118; pic(300, H, x => { scene(x, 300, H, '#ffd9a0', '#e8734a'); Art.man(x, 150 - 54 * z, 78 * z, 1.36 * z, 0, { f: 'a', w: 1, r: -.08, hat: prof.hat, ra: [23, -6] }); Art.man(x, 150 + 54 * z, 78 * z, 1.36 * z, 1, { f: 'a', w: -1, r: .08, la: [-23, -6] }); }, $('artFriend'));
     const f = Rank.foe(prof, () => .5); pic(300, H, x => { scene(x, 300, H, '#cfe6ff', '#4d82c4'); Art.man(x, 150, 79 * z, 1.4 * z, 1, { f: 'm', hat: f.hat }); Art.cup(x, 48, 62 * z, 58 * z); Art.cup(x, 252, 62 * z, 58 * z); }, $('artAi'));
   }
   function scene(x, w, h, a, b) { const g = x.createRadialGradient(w / 2, h / 2, 5, w / 2, h / 2, w * .6); g.addColorStop(0, a); g.addColorStop(1, b); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(255,255,255,.16)'; for (let i = 0; i < 12; i++) { const z = i * Math.PI / 6 + .1; x.beginPath(); x.moveTo(w / 2, h / 2); x.lineTo(w / 2 + Math.cos(z) * w, h / 2 + Math.sin(z) * w); x.lineTo(w / 2 + Math.cos(z + .24) * w, h / 2 + Math.sin(z + .24) * w); x.fill(); } }
   function drawRank() {
-    const q = bar($('rankBar'), prof.t); pic(150, 150, x => Art.badge(x, q.k, 75, 78, 150), $('bigBadge')); $('rankName').textContent = q.name; $('rankTro').textContent = `트로피 ${prof.t}`; $('rankNext').textContent = q.to ? `다음 단계까지 ${q.to - prof.t}` : '가장 높은 계급이에요';
+    const q = bar($('rankBar'), prof.t); pic(150, 150, x => Art.badge(x, q.k, 75, 80, 128), $('bigBadge')); $('rankName').textContent = q.name; $('rankTro').textContent = `트로피 ${prof.t}`; $('rankNext').textContent = q.to ? `다음 단계까지 ${q.to - prof.t}` : '가장 높은 티어예요';
+    $('tiers').textContent = ''; Rank.LEAGUES.forEach((L, k) => { const d = el('div', k === q.k ? 'on' : k > q.k ? 'no' : ''), to = Rank.LEAGUES[k + 1]; d.append(pic(84, 84, x => Art.badge(x, k, 42, 45, 71)), el('b', '', L.n), el('span', '', to ? `${L.at}~${to.at - 1}` : `${L.at} 이상`)); if (k === q.k) d.append(el('i', '', '지금 여기')); $('tiers').append(d); });
     $('stats').textContent = ''; for (const [k, v] of [['최고 트로피', prof.best], ['이긴 승부', prof.w], ['진 승부', prof.l], ['최고 연승', prof.top], ...(prof.t >= Rank.GOLD ? [['강등 방패', prof.sh]] : [])]) { const s = el('span', '', k); s.append(el('b', '', v)); $('stats').append(s); }
     $('road').textContent = ''; let next = null; Rank.ROAD.forEach(r => { const on = prof.best >= r.at, g = gift(r, on); g.prepend(el('div', '', '트로피 ' + r.at)); if (!on && !next) next = g; $('road').append(g); }); setTimeout(() => { if (next) $('road').scrollLeft = Math.max(0, next.offsetLeft - $('road').offsetLeft - 260); }, 30);
     const rv = Object.values(prof.riv); $('rivals').textContent = rv.length ? rv.map(v => `${v.n} 상대로 ${v.w}승 ${v.l}패`).join(', ') : '친구와 끝까지 겨루면 여기에 전적이 쌓여요.'; $('seasons').textContent = prof.old.length ? prof.old.slice(-4).map(([m, t]) => `${m.replace('-', '년 ')}월 최고 ${t}개 (${Rank.tier(t).name})`).join(', ') : '아직 첫 시즌이에요.';
@@ -2805,7 +2904,7 @@ const Render = (() => {
   // 붓글씨 글꼴은 인터넷에서 늦게 온다. 오면 구워 둔 부적 그림을 새로 굽는다
   if (document.fonts && document.fonts.load) setTimeout(() => document.fonts.load('30px "Yeon Sung"', CARDS.map(c => c.n).join('') + MAPS.map(m => m.name).join('') + '먹물한판이차오른다시작승리도깨비장난첫둘셋째합고르세요하나을부적중0123456789').then((f) => { if (f.length) Render.resize(true); }).catch(() => {}), 60);
   Pad.setup(); Render.init(cv); startDemo(); show('device'); requestAnimationFrame(frame);
-  window.__game = { get sess() { return sess; }, get mode() { return mode; }, get names() { return names; }, get me() { return me; }, get ping() { return ping; }, get prof() { return prof; }, practice: startPractice, save };
+  window.__game = { get sess() { return sess; }, get mode() { return mode; }, get names() { return names; }, get me() { return me; }, get ping() { return ping; }, get prof() { return prof; }, get quest() { return quest; }, get ladder() { return ladder; }, get ranked() { return ranked; }, get foe() { return foe; }, get tros() { return tros; }, practice: startPractice, save };
 })();
 
 </script>
