@@ -6,6 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="먹물 한판">
 <meta name="theme-color" content="#16131a">
 <title>먹물 한판</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yeon+Sung&display=swap" media="print" onload="this.media='all'">
@@ -107,6 +109,7 @@ body.touch .pc, body:not(.touch) .mo { display:none; }
 #quick button { height:36px; padding:0 13px; font:700 14.5px var(--sans); border:2px solid var(--ink); border-image:none; border-radius:17px 17px 17px 4px; background:#fffaee; } #emos button { width:62px; height:62px; padding:0; display:grid; place-items:center; border-image:none; border-radius:16px; position:relative; } #emos .pic,#myEmos .pic { -webkit-mask:radial-gradient(#000 67%,transparent 72%); mask:radial-gradient(#000 67%,transparent 72%); } #emos button.x { margin-left:auto; width:50px; height:50px; align-self:center; } @media (hover:hover) { #emos button:not(.x):hover { background:rgba(240,179,44,.32); scale:1.12; } }
 #chat { position:fixed; top:max(8px,env(safe-area-inset-top)); left:50%; transform:translateX(-50%); width:min(600px,94vw); max-height:94vh; overflow:auto; z-index:6; background:var(--paper); border:2px solid var(--ink); border-bottom-width:5px; border-radius:18px; padding:12px; display:grid; gap:10px; box-shadow:0 12px 28px rgba(20,8,20,.32); } #chat input { height:44px; } #chat form button.main { height:46px; font-size:23px; padding:0 36px 2px 22px; } #quick,#emos { display:flex; flex-wrap:wrap; gap:8px 7px; } #emos kbd { position:absolute; left:4px; top:1px; font:700 11px var(--sans); color:var(--mute); }
 #oops { position:fixed; left:12px; right:12px; bottom:22px; text-align:center; font-size:13px; color:#fff; background:rgba(120,20,10,.92); padding:6px 10px; border-radius:6px; pointer-events:none; z-index:8; }
+#homeTip { margin:8px 0 0; padding:9px 14px; background:var(--paper); border:2px solid var(--ink); border-radius:12px; font-size:14px; line-height:1.45; word-break:keep-all; }
 #turn { position:fixed; inset:0; background:var(--ink); color:var(--cream); display:none; place-items:center; text-align:center; font:400 32px/1.4 var(--disp); z-index:9; }
 @media (orientation:portrait) { body.touch #turn { display:grid; } }
 @media (min-height:481px) and (max-height:700px) { h1 { font-size:58px; } .lobby { gap:12px; } .tile div { padding:9px 14px 13px; gap:9px; } }
@@ -133,6 +136,7 @@ body.touch .pc, body:not(.touch) .mo { display:none; }
     <button id="pickPc"><canvas class="pic" id="artPc"></canvas>PC로 하기</button>
     <button id="pickTouch"><canvas class="pic" id="artPhone"></canvas>모바일로 하기</button>
   </div>
+  <p id="homeTip" hidden>주소창 없이 꽉 찬 화면으로 하려면 사파리 공유 버튼에서 <b>홈 화면에 추가</b>를 누르고 그 아이콘으로 여세요. 트로피 기록은 따로 저장되니 ‘트로피 길’의 기록 옮기기로 가져가세요.</p>
 </div></section>
 <section class="sheet" id="menu" hidden><div class="lobby">
   <h1>먹물 한판<i>결투</i></h1>
@@ -3161,13 +3165,19 @@ const Render = (() => {
   document.addEventListener('visibilitychange', () => { if (beater) beater.postMessage(document.hidden ? 1 : 0); else { clearInterval(slowBeat); if (document.hidden) slowBeat = setInterval(beat, 16); } });
 
   /* ---------- 모바일 화면 고정 ---------- */
-  let awake = null, fullAt = 0;
+  let awake = null, fullAt = -9999;
+  // 아이폰·아이패드의 전체 화면은 손가락 하나로 아래로 쓸면 무조건 꺼지고, 웹페이지가 막을 수 없다. 그래서 쓰지 않고 창을 꽉 채운다. (아이패드는 자기를 맥이라고 소개한다)
+  const apple = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+  const alone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches;
+  const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  // 다른 기기에서 뜻밖에 풀리면 기다리지 않고 다음에 손을 뗄 때 바로 되돌린다
+  for (const n of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(n, () => { if (!isFull()) fullAt = -9999; });
   function hold() {
     if (!touch) return; scrollTo(0, 0);
     if (navigator.wakeLock && !document.hidden && (!awake || awake.released)) navigator.wakeLock.request('screen').then(l => awake = l).catch(() => { /* 절전 등으로 거절 */ });
     const el = document.documentElement, full = el.requestFullscreen || el.webkitRequestFullscreen, lock = () => { try { const p = screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); if (p) p.catch(() => {}); } catch { /* 가로 고정이 안 되는 기기 */ } };
-    if (document.fullscreenElement || document.webkitFullscreenElement) lock();
-    else if (full && performance.now() - fullAt > 3000) { fullAt = performance.now(); try { const p = full.call(el, { navigationUI: 'hide' }); if (p && p.then) p.then(lock).catch(() => {}); } catch { /* 전체 화면이 안 되는 기기 */ } }
+    if (isFull()) lock();
+    else if (full && !apple && performance.now() - fullAt > 3000) { fullAt = performance.now(); try { const p = full.call(el, { navigationUI: 'hide' }); if (p && p.then) p.then(lock).catch(() => {}); } catch { /* 전체 화면이 안 되는 기기 */ } }
   }
   const scrolls = (e) => e.target.closest && e.target.closest('.sheet');
   document.addEventListener('touchmove', (e) => { if (touch && (e.touches.length > 1 || !scrolls(e)) && e.cancelable) e.preventDefault(); }, { passive: false });
@@ -3301,6 +3311,7 @@ const Render = (() => {
     show('menu');
   }
   const guess = matchMedia('(pointer:coarse)').matches; $(guess ? 'pickTouch' : 'pickPc').classList.add('likely');
+  $('homeTip').hidden = !apple || alone;
   $('pickPc').onclick = () => chooseDevice(false); $('pickTouch').onclick = () => chooseDevice(true); $('change').onclick = () => show('device');
   $('btnPause').onclick = openPause; dress();
   // 붓글씨 글꼴은 인터넷에서 늦게 온다. 오면 구워 둔 부적 그림을 새로 굽는다
