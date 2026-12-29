@@ -16,7 +16,7 @@
 html,body { margin:0; height:100%; background:#16131a; color:var(--ink); font:16px/1.5 var(--sans); overflow:hidden; overscroll-behavior:none; -webkit-text-size-adjust:100%; }
 body.touch { position:fixed; inset:0; width:100%; }
 body { display:grid; place-items:center; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; touch-action:none; }
-#game { display:block; touch-action:none; } .front #game { transform:scale(var(--cover,1)); } canvas.pic { display:block; }
+#game { display:block; touch-action:none; } #cards { position:absolute; pointer-events:none; } .front #game { transform:scale(var(--cover,1)); } canvas.pic { display:block; }
 .sheet { position:fixed; inset:0; display:grid; place-items:center; padding:max(16px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left)); overflow:auto; touch-action:pan-y; overscroll-behavior:contain; }
 #device,#menu { background:linear-gradient(100deg,rgba(248,235,207,.97) 0 44%,rgba(248,235,207,.8) 58%,rgba(248,235,207,0) 84%); justify-items:start; }
 #wait,#msg,#pause,#ai,#queue { background:rgba(22,19,26,.62); }
@@ -59,10 +59,12 @@ body.touch .pc, body:not(.touch) .mo { display:none; }
 #ai .box { width:min(680px,100%); } .foe { display:grid; grid-template-columns:110px 1fr auto; gap:14px; align-items:center; background:linear-gradient(100deg,#fff3c4,#f6cf6a); border:3px solid var(--ink); border-radius:16px; padding:10px 16px 10px 10px; margin:6px 0 18px; } .foe p { margin:0; font-size:15px; }
 .lvs { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:8px 0 20px; } .lvs button { height:auto; padding:12px 8px 16px; display:grid; justify-items:center; gap:4px; font-size:25px; } .lvs small { font:400 13px/1.35 var(--sans); white-space:normal; word-break:keep-all; color:var(--mute); }
 /* 도감 */
-#kinds { display:flex; gap:2px; } #kinds button { padding:0 24px 1px 18px; } #kinds [aria-pressed=false] { border-image:none; }
+#kinds,#sorts { display:flex; gap:2px; } #kinds button { padding:0 24px 1px 18px; } #kinds [aria-pressed=false] { border-image:none; } #sorts { gap:0; border:2.5px solid var(--ink); border-radius:12px; overflow:hidden; } #sorts button { height:40px; padding:0 13px; border:0; border-image:none; border-radius:0; font:700 15px var(--sans); background:var(--paper); } #sorts button+button { border-left:2px solid var(--ink); } #sorts [aria-pressed=true] { background:var(--ink); color:var(--cream); }
+.grade { grid-column:1/-1; margin:8px 0 -4px; font-size:28px; display:flex; align-items:center; gap:12px; } .grade::after { content:''; flex:1; height:3px; border-radius:2px; background:currentColor; opacity:.35; } .grade.r0 { color:#5d4a34; } .grade.r1 { color:#5b38b8; } .grade.r2 { color:#a45f00; }
 .charm,#hats button { position:relative; } .charm[aria-pressed=true],#hats [aria-pressed=true] { border-image-source:var(--sk-pick); } .charm[aria-pressed=true]::after,#hats [aria-pressed=true]::after { content:''; position:absolute; right:-7px; top:-9px; width:46px; height:46px; background:var(--sk-stamp) center/contain no-repeat; animation:pop .18s ease-out both; }
-#bookList { display:grid; grid-template-columns:repeat(auto-fill,minmax(166px,1fr)); gap:16px 14px; padding-bottom:88px; }
-.charm { height:auto; padding:8px 8px 14px; display:grid; grid-template-rows:auto auto 1fr; text-align:center; white-space:normal; touch-action:pan-y; } .charm b { font:400 23px/1.2 var(--disp); padding-top:9px; } .charm span { font:400 14px/1.42 var(--sans); word-break:keep-all; padding:3px 4px 0; }
+#bookList { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:16px 14px; padding-bottom:88px; }
+.charm { height:auto; padding:8px 8px 14px; display:grid; grid-template-rows:auto auto 1fr auto; text-align:center; white-space:normal; touch-action:pan-y; } .charm .name { font:400 27px/1.2 var(--disp); padding-top:8px; }
+.say { display:block; font:700 16.5px/1.38 var(--sans); color:#241712; word-break:keep-all; text-wrap:balance; padding:4px 4px 8px; } .nums { display:grid; gap:4px; padding:0 2px; } .nums span { display:flex; justify-content:space-between; gap:8px; word-break:keep-all; font:700 14.5px/1.3 var(--sans); color:#33241b; padding:4px 9px; border-radius:7px; } .nums .good { background:#dcefcb; } .nums .bad { background:#f9d9cd; } .nums b { font:800 15.5px/1.2 var(--sans); white-space:nowrap; } .nums .good b { color:#17652a; } .nums .bad b { color:#a8200f; }
 #try { position:fixed; left:50%; bottom:max(14px,env(safe-area-inset-bottom)); transform:translateX(-50%); } #try:disabled { opacity:1; filter:none; border-image-source:var(--sk-ink); }
 /* 트로피 */
 .hero { display:grid; grid-template-columns:150px 1fr; gap:6px 22px; align-items:center; background:#2a2330; color:var(--cream); border-radius:20px; padding:16px 22px; } .hero .pic { grid-row:1/4; } .hero h3 { font-size:38px; } .hero .line { font-size:16px; } .stats { display:flex; flex-wrap:wrap; gap:4px 22px; font-size:15px; } .stats b { color:var(--gold); font-size:18px; margin-left:4px; }
@@ -78,8 +80,8 @@ body.touch .pc, body:not(.touch) .mo { display:none; }
 .goods button:disabled { filter:none; opacity:1; } .goods .far em { color:#a3240f; } .goods .mine em { color:#23762f; }
 #guns [aria-pressed=true],#fins [aria-pressed=true] { border-image-source:var(--sk-pick); } #guns [aria-pressed=true]::after,#fins [aria-pressed=true]::after { content:''; position:absolute; right:-7px; top:-9px; width:46px; height:46px; background:var(--sk-stamp) center/contain no-repeat; }
 #loot { background:rgba(22,14,30,.86); } .lootbox { display:grid; justify-items:center; gap:14px; } #lootCards { display:flex; gap:18px; min-height:250px; } #lootActs { justify-content:center; } #artLoot.shake { animation:shake .55s linear; } @keyframes shake { 0%,100% { transform:none; } 15%,55% { transform:rotate(-7deg) scale(1.03); } 35%,75% { transform:rotate(7deg) scale(1.06); } 90% { transform:scale(1.16); } }
-.got { width:176px; background:linear-gradient(#fffaf0,#f0dcb0); border:4px solid #8a93a8; border-radius:16px; padding:8px 8px 12px; text-align:center; animation:pop .4s ease-out both; } .got .pic { width:100% !important; height:auto !important; border-radius:9px; } .got b { display:block; font:400 24px/1.3 var(--disp); } .got span { word-break:keep-all; font-size:13.5px; line-height:1.4; display:block; } .got em { font:700 13px var(--sans); color:#fff; background:#6a7390; border-radius:8px; padding:1px 10px; } .got.g1 { border-color:#2f7fd0; } .got.g1 em { background:#2459ad; } .got.g2 { border-color:#e8a51c; box-shadow:0 0 34px rgba(255,206,90,.75); } .got.g2 em { background:#b06a00; }
-.charm.no .pic { filter:grayscale(.85) brightness(.82); } .charm i { position:absolute; left:14px; top:14px; font:700 12.5px var(--sans); background:var(--ink); color:#fff; border-radius:8px; padding:2px 9px; } .charm i.g1 { background:#2459ad; } .charm i.g2 { background:#b06a00; }
+.got { width:206px; background:linear-gradient(#fffaf0,#f0dcb0); border:4px solid #a98450; border-radius:16px; padding:8px 8px 12px; text-align:center; animation:pop .4s ease-out both; } .got .nums { text-align:left; } .got .pic { width:100% !important; height:auto !important; border-radius:9px; } .got .name { display:block; font:400 26px/1.3 var(--disp); } .got em { font:700 13px var(--sans); color:#fff; background:#5d4a34; border-radius:8px; padding:1px 10px; } .got.g1 { border-color:#7f5cd6; } .got.g1 em { background:#5b38b8; } .got.g2 { border-color:#e8a51c; box-shadow:0 0 34px rgba(255,206,90,.75); } .got.g2 em { background:#b06a00; }
+.charm.no .pic { filter:grayscale(.85) brightness(.82); } .charm i { position:absolute; left:14px; top:14px; font:700 12.5px var(--sans); background:var(--ink); color:#fff; border-radius:8px; padding:2px 9px; } .charm i.g0 { background:#5d4a34; } .charm i.g1 { background:#5b38b8; } .charm i.g2 { background:#a45f00; }
 #opts { display:grid; gap:11px; margin:4px 0 20px; } #opts div { display:grid; grid-template-columns:96px 1fr; align-items:center; font-weight:700; } #opts span { display:flex; gap:7px; } #opts button { flex:1; height:42px; padding:0 6px 1px; font-size:20px; } #opts [aria-pressed=true] { color:#fff3d9; border-image:var(--sk-ink) 60 190 60 80 fill/14px 20px 14px 14px stretch; }
 /* 결과 */
 #result { position:fixed; right:max(24px,5vw); top:50%; transform:translateY(-50%); width:min(430px,46vw); max-height:96vh; overflow:auto; z-index:4; touch-action:pan-y; } #result { padding-bottom:0; } #result .foot { display:flex; gap:12px; margin-top:12px; position:sticky; bottom:0; background:var(--paper); padding:6px 0 22px; } #result .main { flex:1; }
@@ -116,7 +118,7 @@ body.touch .pc, body:not(.touch) .mo { display:none; }
   input { height:42px; font-size:15px; } button { height:42px; font-size:20px; } button.main,button.blue,button.ink { height:46px; font-size:24px; } button.x { width:46px; height:46px; } h1 { font-size:38px; } h2 { font-size:25px; } .lobby { width:min(620px,100%); margin-left:0; gap:9px; } .lobby h1 { display:none; } .who { grid-template-columns:62px 1fr auto; padding:6px 12px 8px 8px; } .who .pic { width:60px !important; height:60px !important; } .who input { height:36px; } .who button { height:38px; --is:28px; font-size:19px; }
   .tile div { padding:9px 10px 12px; gap:8px; } .tile h3 { display:none; } #joinCode { padding:0 10px; } .dock { gap:4px 18px; } .dock button { height:40px; font-size:20px; --is:37px; }
   .pick button { width:200px; font-size:25px; gap:9px; } .box { padding:16px 20px; } #code { font-size:42px; margin-bottom:4px; } .hero { grid-template-columns:104px 1fr; padding:10px 16px; } .hero .pic { width:104px !important; height:104px !important; } .hero h3 { font-size:28px; }
-  .deal { grid-template-columns:120px 1fr 1fr; padding:10px 14px; gap:4px 16px; } .deal .pic { width:120px !important; height:auto !important; } .deal p { font-size:14px; } .todo { padding-left:14px; } #todo { font-size:13.5px; gap:6px; } #artLoot { width:118px !important; height:auto !important; } .lootbox { gap:4px; } #lootCards { min-height:206px; } .got { width:150px; padding:6px 6px 8px; } .got b { font-size:20px; } .got span { font-size:12px; } .purse { font-size:20px; } #opts { gap:6px; margin-bottom:10px; } #opts button { height:36px; font-size:18px; }
+  .deal { grid-template-columns:120px 1fr 1fr; padding:10px 14px; gap:4px 16px; } .deal .pic { width:120px !important; height:auto !important; } .deal p { font-size:14px; } .todo { padding-left:14px; } #todo { font-size:13.5px; gap:6px; } #artLoot { width:84px !important; height:auto !important; } .lootbox { gap:4px; } #lootCards { min-height:206px; } .got { width:176px; padding:6px 6px 8px; } .got .pic { height:78px !important; object-fit:cover; } .got .name { font-size:22px; } .got .say { font-size:14.5px; padding:2px 2px 5px; } .got .nums span { font-size:13px; padding:2px 7px; } .got .nums b { font-size:13.5px; } .purse { font-size:20px; } #opts { gap:6px; margin-bottom:10px; } #opts button { height:36px; font-size:18px; }
   .foe { grid-template-columns:74px 1fr auto; margin-bottom:8px; padding:6px 12px 6px 8px; } .foe .pic { width:74px !important; height:74px !important; } .lvs { margin-bottom:10px; } .lvs .pic { width:44px !important; height:44px !important; } .lvs button { padding:7px 6px 10px; font-size:21px; } .lvs small { font-size:12px; } #result { width:min(400px,50vw); right:max(12px,env(safe-area-inset-right)); } #result .foot { margin-top:10px; } .chips { margin-top:8px; } #emos button { width:56px; height:56px; }
 }
 @media (max-width:700px) and (orientation:portrait) { .deal { grid-template-columns:1fr; } .todo { border:0; padding:0; } #device,#menu { background:rgba(248,235,207,.93); } .tiles,.cols { grid-template-columns:1fr; } .lvs { grid-template-columns:1fr 1fr; } #result { width:92vw; right:4vw; } }
@@ -145,7 +147,7 @@ body.touch .pc, body:not(.touch) .mo { display:none; }
   <h2>AI와 연습</h2><p>트로피는 그대로예요. 마음껏 겨뤄 보세요.</p>
   <div class="lvs" id="lvs"></div><button class="quiet" id="aiBack">돌아가기</button>
 </div></section>
-<section class="sheet full" id="book" hidden><div class="wrap"><div class="top"><h2 id="bookTitle"></h2><div id="kinds"><button data-k="">전체</button><button data-k="공">공격</button><button data-k="붓">붓</button><button data-k="몸">몸</button></div><button class="x" id="closeBook" aria-label="닫기"></button></div><div id="bookList"></div></div><button class="main" id="try"></button></section>
+<section class="sheet full" id="book" hidden><div class="wrap"><div class="top"><h2 id="bookTitle"></h2><div id="kinds"><button data-k="">전체</button><button data-k="공">공격</button><button data-k="붓">붓</button><button data-k="몸">몸</button></div><div id="sorts" aria-label="정렬"><button data-o="high">희귀한 순</button><button data-o="low">흔한 순</button><button data-o="name">이름순</button></div><button class="x" id="closeBook" aria-label="닫기"></button></div><p class="tip" id="bookTip">친구 방과 연습에서는 73장이 잠금 없이 모두 나와요. 부적을 눌러 고르면 바로 연습해 볼 수 있어요.</p><div id="bookList"></div></div><button class="main" id="try"></button></section>
 <section class="sheet full" id="rank" hidden><div class="wrap"><div class="top"><h2>트로피 길</h2><button class="closer x" aria-label="닫기"></button></div>
   <div class="hero"><canvas class="pic" id="bigBadge"></canvas><h3 id="rankName"></h3><div class="line"><b id="rankTro"></b><div class="bar"><i id="rankBar"></i></div><span id="rankNext"></span></div><div class="stats" id="stats"></div></div>
   <h3 class="sub">티어</h3><div class="tiers" id="tiers"></div>
@@ -163,7 +165,7 @@ body.touch .pc, body:not(.touch) .mo { display:none; }
 <section class="sheet" id="set" hidden><div class="box"><h2>설정</h2><div id="opts"></div><div class="acts"><button id="openHelp">조작법</button><button id="change">기기 바꾸기</button><button class="ink" id="setOk">다 됐어요</button></div></div></section>
 <section class="sheet" id="wait" hidden><div class="box">
   <h2>친구 기다리기</h2>
-  <div id="codeBox" hidden><div id="code"></div></div>
+  <div id="codeBox" hidden><div id="code"></div><p class="free">모든 부적과 무기를 잠금 없이 써요.</p></div>
   <p id="waitText" role="status"></p>
   <div class="acts"><button class="ink" id="copy">코드 복사</button><button class="quiet" id="cancel">취소</button></div>
 </div></section>
@@ -271,111 +273,94 @@ function rectAt(r, t) {
 
 /* ---------- 부적(강화) ---------- */
 // t: 공(공격) 붓(되받아치기) 몸(생존·이동)  /  w: 나올 확률 가중치
+// g: 등급(0 흔함, 1 귀함, 2 전설). d: 효과 한 문장. s: 수치 줄 '좋으면+ 나쁘면-이름|값'
+const ODDS = [10, 8, 6];   // 고를 때 등급마다 나올 무게
 const CARDS = [
-  { id: 'triple', n: '세 갈래 붓', t: '공', w: 7, max: 3, d: ['먹 방울 +2발', '한 발 피해 −40%', '살짝 퍼져 나감'], f: s => { s.shots += 2; s.dmg *= .6; s.spread += 70; } },
-  { id: 'heavy', n: '바윗먹', t: '공', w: 9, max: 3, d: ['피해 2.1배, 크기 1.8배', '쏘는 속도 −35%', '쏘면 내 몸도 밀려남'], f: s => { s.dmg *= 2.1; s.bsize *= 1.8; s.fire *= 1.5; s.recoil += 7; } },
-  { id: 'bounce', n: '통통 먹', t: '공', w: 9, max: 3, d: ['벽에 3번 튕김', '튕길 때마다', '피해 +50%'], f: s => { s.bounce += 3; s.bup += .5; s.dmg *= 1.05; } },
-  { id: 'root', n: '뿌리내리기', t: '몸', w: 8, max: 2, d: ['가만히 서 있으면', '빠르게 회복하고', '받는 피해 절반'], f: s => { s.root += 1; s.hp *= 1.25; } },
-  { id: 'wind', n: '먹발자국', t: '몸', w: 8, max: 2, d: ['이동 속도 +35%', '달린 자리에', '아픈 먹 자국이 남음'], f: s => { s.speed *= 1.35; s.trail += 1; } },
-  { id: 'cloud', n: '비구름 계단', t: '몸', w: 8, max: 2, d: ['공중 점프 +2번', '뛸 때마다 발밑으로', '먹비가 쏟아짐'], f: s => { s.air += 2; s.airdrop += 2; } },
-  { id: 'scroll', n: '신들린 필사', t: '공', w: 8, max: 2, d: ['먹통 +8발', '계속 쏠수록 점점 빨라짐', '(최대 3배)'], f: s => { s.ammo += 8; s.spin += 2; s.dmg *= .85; } },
-  { id: 'hand', n: '넘치는 먹통', t: '공', w: 8, max: 2, d: ['먹 채우기 40% 빠르게', '다 차는 순간', '사방으로 8발'], f: s => { s.reload *= .6; s.full += 8; } },
-  { id: 'rapid', n: '바쁜 붓', t: '공', w: 9, max: 3, d: ['쏘는 속도 +80%', '먹통 +2발', '피해 −14%'], f: s => { s.fire *= .55; s.ammo += 2; s.dmg *= .86; } },
-  { id: 'boom', n: '먹 폭죽', t: '공', w: 6, max: 3, d: ['맞은 자리에서 터짐', '폭발 피해 50%', '쏘는 속도 −15%'], f: s => { s.boom += s.boom ? 25 : 78; s.fire *= 1.18; } },
-  { id: 'leech', n: '거머리 먹', t: '공', w: 7, max: 2, d: ['준 피해의 65%를', '내 체력으로'], f: s => { s.leech += .65; } },
-  { id: 'poison', n: '독버섯 먹', t: '공', w: 7, max: 3, d: ['3초간 추가 피해 60%'], f: s => { s.poison += .6; } },
-  { id: 'firefly', n: '반딧불 먹', t: '공', w: 5, max: 2, d: ['먹 방울이 상대를 쫓음', '피해 −7%'], f: s => { s.home += .5; s.dmg *= .93; } },
-  { id: 'frost', n: '꽁꽁 먹', t: '공', w: 7, max: 2, d: ['맞은 상대가', '잠깐 꽁꽁 얼어붙음', '녹은 뒤에도 느려짐'], f: s => { s.freeze += 34; s.slow += 70; } },
-  { id: 'straight', n: '한 획 저격', t: '공', w: 7, max: 2, d: ['먹 방울 속도 2배, 직진', '피해 +25%', '쏘는 속도 −30%'], f: s => { s.grav = 0; s.bspd *= 2; s.dmg *= 1.25; s.fire *= 1.4; } },
-  { id: 'bigbrush', n: '큰 붓', t: '붓', w: 8, max: 3, d: ['되받아치기 범위 +40%', '재사용 25% 빠르게'], f: s => { s.brR *= 1.4; s.brCd *= .75; } },
-  { id: 'tea', n: '차 한 모금', t: '붓', w: 7, max: 2, d: ['붓질할 때마다', '체력 25 회복'], f: s => { s.brHeal += 25; } },
-  { id: 'echo', n: '메아리 붓', t: '붓', w: 7, max: 3, d: ['붓질하면 사방으로', '먹 방울 11발'], f: s => { s.brNova += 11; } },
-  { id: 'dash', n: '날치 붓', t: '붓', w: 8, max: 2, d: ['붓질하면 조준한', '쪽으로 돌진', '재사용 35% 빠르게'], f: s => { s.brDash += 17; s.brCd *= .65; } },
-  { id: 'small', n: '쪽도장', t: '몸', w: 7, max: 2, d: ['몸집 −25%', '이동 속도 +10%', '체력 −10%'], f: s => { s.size *= .75; s.speed *= 1.1; s.hp *= .9; } },
-  { id: 'big', n: '왕도장', t: '몸', w: 7, max: 2, d: ['체력 +60%', '몸집 +25%'], f: s => { s.size *= 1.25; s.hp *= 1.6; } },
-  { id: 'spring', n: '벼랑 끝 샘물', t: '몸', w: 7, max: 2, d: ['체력이 35% 아래면', '1초에 12씩 회복', '체력 +5%'], f: s => { s.low += .2; s.hp *= 1.05; } },
-  { id: 'last', n: '마지막 획', t: '공', w: 7, max: 2, d: ['먹통의 마지막 한 발은', '피해 2.9배, 크기 2배'], f: s => { s.last = s.last ? s.last + 1 : 2.9; } },
-  { id: 'kite', n: '종이 연', t: '몸', w: 7, max: 1, d: ['점프를 누르고 있으면', '천천히 활공', '체력 +20%'], f: s => { s.glide = 1; s.hp *= 1.2; } },
-  { id: 'thorn', n: '밤송이', t: '몸', w: 7, max: 3, d: ['맞을 때마다', '먹 가시 9발이 튀어나감'], f: s => { s.thorn += 9; } },
-  { id: 'again', n: '한 번 더', t: '몸', w: 5, max: 2, d: ['쓰러지면 체력 20%로', '한 번 되살아남', '체력 −18%'], f: s => { s.revive += 1; s.hp *= .82; } },
-  { id: 'rain', n: '먹구름', t: '공', w: 6, max: 2, d: ['맞히면 상대 머리 위로', '먹비가 쏟아짐'], f: s => { s.rain += 9; } },
-  { id: 'far', n: '번지는 먹', t: '공', w: 5, max: 2, d: ['멀리 갈수록 먹 방울이', '엄청나게 커짐', '크게 맞으면 두 화면 모두', '먹이 번져 일렁임'], f: s => { s.grow += 1; s.dmg *= .9; } },
-  { id: 'push', n: '황소 먹', t: '공', w: 7, max: 2, d: ['상대를 크게 날려 버림', '벽에 부딪히면', '추가 피해 35'], f: s => { s.kb *= 2.8; s.crash += 35; s.dmg *= 1.08; } },
-  { id: 'double', n: '연달아 쓰기', t: '공', w: 6, max: 2, d: ['한 번에 연속 2발', '피해 −13%', '먹 채우기 20% 느리게'], f: s => { s.burst += 1; s.dmg *= .87; s.reload *= 1.2; } },
-  { id: 'rage', n: '성난 도장', t: '공', w: 7, max: 2, d: ['체력이 적을수록', '피해 최대 +140%'], f: s => { s.rage += 1.4; } },
-  { id: 'strider', n: '소금쟁이', t: '몸', w: 5, max: 1, d: ['먹물 위에서 안 다치고', '높이 튀어 오름', '체력 +30%'], f: s => { s.strider = 1; s.hp *= 1.3; } },
-  { id: 'meteor', n: '별똥별', t: '공', w: 5, max: 2, d: ['4초마다 상대 머리 위로', '커다란 별똥별이 떨어져', '터짐'], f: s => { s.meteor += 1; } },
-  { id: 'orbit', n: '맴도는 먹', t: '몸', w: 6, max: 2, d: ['먹 구슬 둘이 내 주위를 돔', '닿은 상대는 피해 13'], f: s => { s.orb += 2; } },
-  { id: 'ghost', n: '길동무', t: '몸', w: 5, max: 1, d: ['쓰러지는 순간', '크게 터져 상대도 끌고 감', '체력 +5%'], f: s => { s.ghost = 1; s.hp *= 1.05; } },
-  { id: 'greed', n: '욕심쟁이', t: '공', w: 6, max: 2, d: ['주는 피해 +90%', '받는 피해 +25%'], f: s => { s.dmg *= 1.9; s.vuln *= 1.25; } },
-  { id: 'fuse', n: '심지 먹', t: '공', w: 7, max: 2, d: ['벽이나 상대에 달라붙어', '심지가 타들어 간 뒤', '펑 터짐'], f: s => { s.fuse += 1; } },
-  { id: 'herb', n: '약초밭', t: '붓', w: 7, max: 2, d: ['붓질한 자리에', '약초밭이 돋아나', '안에 있으면 쭉 회복'], f: s => { s.herb += 1; } },
-  { id: 'vigor', n: '기세등등', t: '몸', w: 7, max: 2, d: ['맞힐 때마다', '금빛 보호막이 쌓임', '(서서히 사라짐)'], f: s => { s.vigor += 16; } },
-  { id: 'hound', n: '사냥개 걸음', t: '몸', w: 7, max: 2, d: ['상대에게 다가갈 때', '속도 +45%', '바짝 붙어 쏘면 피해 +50%'], f: s => { s.hound += .45; } },
-  { id: 'spill', n: '먹통 쏟기', t: '공', w: 6, max: 1, d: ['한 번에 먹통을', '통째로 쏟아부음', '먹통 +4발, 한 발 피해 −47%'], f: s => { s.spill = 1; s.ammo += 4; s.dmg *= .53; } },
-  { id: 'steer', n: '붓끝 조종', t: '공', w: 6, max: 1, d: ['쏜 뒤에도 먹 방울이', '조준하는 곳으로 계속 휨', '피해 −52%, 「번지는 먹」과', '함께면 한계 없이 커짐'], f: s => { s.steer = 1; s.bspd *= .8; s.dmg *= .48; } },
-  { id: 'split', n: '갈라지는 먹', t: '공', w: 7, max: 2, d: ['벽에 부딪히면', '세 방울로 갈라짐', '피해 +25%'], f: s => { s.split += 3; s.dmg *= 1.25; } },
-  { id: 'whirl', n: '소용돌이 먹', t: '공', w: 5, max: 2, d: ['떨어진 자리에 소용돌이', '상대를 끌어당김'], f: s => { s.whirl += 1; } },
-  { id: 'pool', n: '먹 웅덩이', t: '공', w: 6, max: 2, d: ['떨어진 자리에 웅덩이', '밟으면 느려지고 아픔'], f: s => { s.pool += 1; } },
-  { id: 'swallow', n: '제비 먹', t: '공', w: 6, max: 1, d: ['날아갔다가 되돌아옴', '돌아오면 먹 1발 회수', '피해 +20%'], f: s => { s.boomer = 1; s.dmg *= 1.2; } },
-  { id: 'nail', n: '스며드는 먹', t: '공', w: 6, max: 2, d: ['벽 하나를 뚫고 지나감', '피해 +20%'], f: s => { s.pierce += 1; s.dmg *= 1.2; } },
-  { id: 'charge', n: '꾹 참은 획', t: '공', w: 7, max: 2, d: ['쏘지 않고 참을수록', '다음 발 피해 최대 +120%'], f: s => { s.charge += 1.2; } },
-  { id: 'wave', n: '용틀임', t: '공', w: 7, max: 1, d: ['먹 방울이 꿈틀대며 날아감', '크기 +50%, 피해 +55%'], f: s => { s.wave = 6; s.bsize *= 1.5; s.dmg *= 1.55; } },
-  { id: 'bolt', n: '벼락 도장', t: '공', w: 6, max: 2, d: ['세 번 맞힐 때마다', '벼락이 떨어져 추가 피해'], f: s => { s.bolt += 1; } },
-  { id: 'refund', n: '외상 장부', t: '공', w: 7, max: 2, d: ['맞힐 때마다 먹 1발 회수', '채우는 중이면 더 빨리 참'], f: s => { s.refund += 1; } },
-  { id: 'back', n: '양손잡이', t: '공', w: 6, max: 1, d: ['등 뒤로도 한 발 더 쏨', '피해 +20%'], f: s => { s.back = 1; s.dmg *= 1.2; } },
-  { id: 'blink', n: '축지법', t: '붓', w: 6, max: 2, d: ['붓질하면 조준한 쪽으로', '순간 이동', '재사용 35% 빠르게'], f: s => { s.blink += 190; s.brCd *= .65; } },
-  { id: 'gust', n: '부채 바람', t: '붓', w: 7, max: 2, d: ['붓질하면 가까운 상대를', '세게 날려 보내고 피해 14', '재사용 20% 빠르게'], f: s => { s.gust += 14; s.brCd *= .8; } },
-  { id: 'clock', n: '물시계', t: '붓', w: 7, max: 1, d: ['붓질하면 상대의', '모든 먹 방울이 느려짐', '재사용 45% 빠르게'], f: s => { s.clock = 1; s.brCd *= .55; } },
-  { id: 'cotton', n: '솜도장', t: '몸', w: 7, max: 2, d: ['몸이 가벼워져', '높고 길게 뜀', '체력 +10%'], f: s => { s.light *= .74; s.hp *= 1.1; } },
-  { id: 'stomp', n: '떡메 치기', t: '몸', w: 7, max: 2, d: ['상대 머리를 밟으면', '큰 피해를 주고 튀어 오름'], f: s => { s.stomp += 1; } },
-  { id: 'slam', n: '천근추', t: '몸', w: 6, max: 2, d: ['공중에서 아래를 누르면', '내리꽂혀 땅을 울림'], f: s => { s.slam += 1; } },
-  { id: 'daze', n: '별 보기', t: '공', w: 6, max: 2, d: ['두 번 맞힐 때마다', '상대 머리 위로 별이 돌며', '잠깐 기절'], f: s => { s.daze += 1; } },
-  { id: 'mine', n: '항아리 던지기', t: '붓', w: 7, max: 2, d: ['붓질하면 둘레에', '폭탄 항아리 셋이 떠올라', '차례로 터짐'], f: s => { s.mine += 1; } },
-  { id: 'hush', n: '먹통 봉인', t: '붓', w: 6, max: 2, d: ['붓질하면 가까운 상대가', '잠시 먹을 못 쏨', '재사용 25% 빠르게'], f: s => { s.hush += 1; s.brCd *= .75; } },
-  { id: 'mirror', n: '거울 먹', t: '공', w: 6, max: 2, d: ['벽에 2번 튕기고', '튕길 때마다', '상대 쪽으로 꺾임'], f: s => { s.bounce += 2; s.mirror = 1; } },
-  { id: 'giant', n: '거인 사냥', t: '공', w: 6, max: 2, d: ['맞힐 때마다 상대의', '남은 체력 12%만큼', '추가 피해'], f: s => { s.giant += .12; } },
-  { id: 'guard', n: '새 먹 보호막', t: '몸', w: 7, max: 2, d: ['먹통을 다 채우면', '금빛 보호막이 생김', '먹 채우기 15% 빠르게'], f: s => { s.guard += 11; s.reload *= .85; } },
-  { id: 'sky', n: '하늘 붓', t: '공', w: 7, max: 2, d: ['공중에서 쏘면', '피해 +45%', '점프 높이 +8%'], f: s => { s.sky += .45; s.jump *= 1.08; } },
+  { id: 'triple', n: '세 갈래 붓', t: '공', g: 0, max: 3, d: '먹이 세 갈래로 나감', s: ['+먹 방울|+2발', '-피해|−40%'], f: s => { s.shots += 2; s.dmg *= .6; s.spread += 70; } },
+  { id: 'heavy', n: '바윗먹', t: '공', g: 0, max: 3, d: '크고 무거운 먹. 쏘면 나도 밀려남', s: ['+피해|+100%', '+먹 크기|+80%', '-쏘는 속도|−33%'], f: s => { s.dmg *= 2; s.bsize *= 1.8; s.fire *= 1.5; s.recoil += 7; } },
+  { id: 'bounce', n: '통통 먹', t: '공', g: 0, max: 3, d: '벽에 튕길수록 더 아파짐', s: ['+튕김|3번', '+튕길 때마다|+50%'], f: s => { s.bounce += 3; s.bup += .5; s.dmg *= 1.05; } },
+  { id: 'wind', n: '먹발자국', t: '몸', g: 0, max: 2, d: '달린 자리에 아픈 먹 자국이 남음', s: ['+이동 속도|+35%'], f: s => { s.speed *= 1.35; s.trail += 1; } },
+  { id: 'cloud', n: '비구름 계단', t: '몸', g: 0, max: 2, d: '뛸 때마다 발밑으로 먹비가 쏟아짐', s: ['+공중 점프|+1번'], f: s => { s.air += 1; s.airdrop += 2; } },
+  { id: 'scroll', n: '신들린 필사', t: '공', g: 0, max: 2, d: '계속 쏠수록 점점 빨라짐', s: ['+쏘는 속도|최대 3배', '+먹통|+8발', '-피해|−20%'], f: s => { s.ammo += 8; s.spin += 2; s.dmg *= .8; } },
+  { id: 'hand', n: '넘치는 먹통', t: '공', g: 0, max: 2, d: '먹통이 다 차면 사방으로 터져 나감', s: ['+먹 방울|8발', '+먹 채우기|40% 빠름'], f: s => { s.reload *= .6; s.full += 8; } },
+  { id: 'rapid', n: '바쁜 붓', t: '공', g: 0, max: 3, d: '쉴 새 없이 쏨', s: ['+쏘는 속도|+80%', '+먹통|+2발', '-피해|−14%'], f: s => { s.fire *= .55; s.ammo += 2; s.dmg *= .86; } },
+  { id: 'boom', n: '먹 폭죽', t: '공', g: 0, max: 3, d: '맞은 자리에서 크게 터짐', s: ['+폭발 피해|50%', '-쏘는 속도|−15%'], f: s => { s.boom += s.boom ? 25 : 78; s.fire *= 1.18; } },
+  { id: 'leech', n: '거머리 먹', t: '공', g: 0, max: 2, d: '준 피해만큼 내 체력이 참', s: ['+흡혈|85%'], f: s => { s.leech += .85; } },
+  { id: 'poison', n: '독버섯 먹', t: '공', g: 0, max: 3, d: '맞은 상대가 3초 동안 계속 아픔', s: ['+추가 피해|100%'], f: s => { s.poison += 1; } },
+  { id: 'firefly', n: '반딧불 먹', t: '공', g: 1, max: 2, d: '먹이 상대를 쫓아감', s: ['-피해|−7%'], f: s => { s.home += .5; s.dmg *= .93; } },
+  { id: 'frost', n: '꽁꽁 먹', t: '공', g: 0, max: 2, d: '맞은 상대가 꽁꽁 얼고, 녹아도 느려짐', s: [], f: s => { s.freeze += 34; s.slow += 70; } },
+  { id: 'straight', n: '한 획 저격', t: '공', g: 0, max: 2, d: '떨어지지 않고 똑바로 날아감', s: ['+먹 속도|2배', '+피해|+12%', '-쏘는 속도|−29%'], f: s => { s.grav = 0; s.bspd *= 2; s.dmg *= 1.12; s.fire *= 1.4; } },
+  { id: 'bigbrush', n: '큰 붓', t: '붓', g: 0, max: 3, d: '더 멀리 있는 먹도 되받아침', s: ['+붓 범위|+40%', '+붓 재사용|25% 빠름'], f: s => { s.brR *= 1.4; s.brCd *= .75; } },
+  { id: 'tea', n: '차 한 모금', t: '붓', g: 0, max: 2, d: '붓질할 때마다 체력을 회복', s: ['+회복|25'], f: s => { s.brHeal += 25; } },
+  { id: 'echo', n: '메아리 붓', t: '붓', g: 0, max: 3, d: '붓질하면 사방으로 먹이 튀어나감', s: ['+먹 방울|11발'], f: s => { s.brNova += 11; } },
+  { id: 'dash', n: '날치 붓', t: '붓', g: 0, max: 2, d: '붓질하면 조준한 쪽으로 돌진', s: ['+붓 재사용|35% 빠름'], f: s => { s.brDash += 17; s.brCd *= .65; } },
+  { id: 'big', n: '왕도장', t: '몸', g: 0, max: 2, d: '몸이 커지고 튼튼해짐', s: ['+체력|+70%', '-몸집|+25%'], f: s => { s.size *= 1.25; s.hp *= 1.7; } },
+  { id: 'last', n: '마지막 획', t: '공', g: 0, max: 2, d: '먹통의 마지막 한 발이 아주 셈', s: ['+그 발 피해|3.3배', '+그 발 크기|2배'], f: s => { s.last = s.last ? s.last + 1 : 3.3; } },
+  { id: 'thorn', n: '밤송이', t: '몸', g: 0, max: 3, d: '맞으면 먹 가시가 사방으로 튐', s: ['+가시|12발'], f: s => { s.thorn += 12; } },
+  { id: 'again', n: '한 번 더', t: '몸', g: 2, max: 2, d: '쓰러져도 한 번 되살아남', s: ['+부활 체력|20%', '-체력|−22%'], f: s => { s.revive += 1; s.hp *= .78; } },
+  { id: 'rain', n: '먹구름', t: '공', g: 0, max: 2, d: '맞히면 상대 머리 위로 먹비가 쏟아짐', s: [], f: s => { s.rain += 9; } },
+  { id: 'far', n: '번지는 먹', t: '공', g: 2, max: 2, d: '멀리 날수록 엄청 커짐. 크게 맞으면 화면이 일렁임', s: ['-피해|−10%'], f: s => { s.grow += 1; s.dmg *= .9; } },
+  { id: 'push', n: '황소 먹', t: '공', g: 0, max: 2, d: '맞은 상대가 멀리 날아감', s: ['+벽 충돌 피해|40', '+피해|+25%'], f: s => { s.kb *= 2.8; s.crash += 40; s.dmg *= 1.25; } },
+  { id: 'double', n: '연달아 쓰기', t: '공', g: 0, max: 2, d: '한 번에 두 발을 연달아 쏨', s: ['-피해|−13%', '-먹 채우기|20% 느림'], f: s => { s.burst += 1; s.dmg *= .87; s.reload *= 1.2; } },
+  { id: 'strider', n: '소금쟁이', t: '몸', g: 0, max: 1, d: '먹물 위에서 안 다치고 튀어 오름', s: ['+체력|+30%'], f: s => { s.strider = 1; s.hp *= 1.3; } },
+  { id: 'meteor', n: '별똥별', t: '공', g: 2, max: 2, d: '3초마다 상대 위로 별똥별이 떨어짐', s: [], f: s => { s.meteor += 1; } },
+  { id: 'orbit', n: '맴도는 먹', t: '몸', g: 1, max: 2, d: '먹 구슬 둘이 내 둘레를 돎', s: ['+닿은 피해|13'], f: s => { s.orb += 2; } },
+  { id: 'ghost', n: '길동무', t: '몸', g: 1, max: 1, d: '쓰러질 때 크게 터져 상대도 끌고 감', s: ['+체력|+5%'], f: s => { s.ghost = 1; s.hp *= 1.05; } },
+  { id: 'fuse', n: '심지 먹', t: '공', g: 0, max: 2, d: '달라붙었다가 잠시 뒤 펑 터짐', s: [], f: s => { s.fuse += 1; } },
+  { id: 'herb', n: '약초밭', t: '붓', g: 0, max: 2, d: '붓질한 자리에 회복하는 약초밭이 생김', s: [], f: s => { s.herb += 1; } },
+  { id: 'vigor', n: '기세등등', t: '몸', g: 0, max: 2, d: '맞힐 때마다 금빛 보호막이 쌓임', s: ['+보호막|+16'], f: s => { s.vigor += 16; } },
+  { id: 'hound', n: '사냥개 걸음', t: '몸', g: 0, max: 2, d: '상대에게 다가갈 때 빨라짐', s: ['+다가갈 때|+45%', '+코앞 피해|+50%'], f: s => { s.hound += .45; } },
+  { id: 'spill', n: '먹통 쏟기', t: '공', g: 1, max: 1, d: '먹통을 한 번에 다 쏟아부음', s: ['+먹통|+4발', '-한 발 피해|−47%'], f: s => { s.spill = 1; s.ammo += 4; s.dmg *= .53; } },
+  { id: 'steer', n: '붓끝 조종', t: '공', g: 2, max: 1, d: '쏜 먹이 조준하는 곳으로 계속 휨', s: ['+번지는 먹과|더 커짐', '-피해|−55%'], f: s => { s.steer = 1; s.bspd *= .75; s.dmg *= .45; } },
+  { id: 'split', n: '갈라지는 먹', t: '공', g: 0, max: 2, d: '벽에 부딪히면 세 방울로 갈라짐', s: ['+피해|+25%'], f: s => { s.split += 3; s.dmg *= 1.25; } },
+  { id: 'whirl', n: '소용돌이 먹', t: '공', g: 1, max: 2, d: '떨어진 자리에 상대를 빨아들이는 소용돌이', s: [], f: s => { s.whirl += 1; } },
+  { id: 'pool', n: '먹 웅덩이', t: '공', g: 0, max: 2, d: '떨어진 자리에 아프고 느려지는 웅덩이', s: [], f: s => { s.pool += 1; } },
+  { id: 'swallow', n: '제비 먹', t: '공', g: 1, max: 1, d: '날아갔다가 되돌아옴', s: ['+돌아온 먹|+1발', '+피해|+20%'], f: s => { s.boomer = 1; s.dmg *= 1.2; } },
+  { id: 'wave', n: '용틀임', t: '공', g: 0, max: 1, d: '커다란 먹이 꿈틀대며 날아감', s: ['+피해|+55%', '+먹 크기|+50%'], f: s => { s.wave = 6; s.bsize *= 1.5; s.dmg *= 1.55; } },
+  { id: 'bolt', n: '벼락 도장', t: '공', g: 1, max: 2, d: '세 번 맞힐 때마다 벼락이 떨어짐', s: [], f: s => { s.bolt += 1; } },
+  { id: 'blink', n: '축지법', t: '붓', g: 0, max: 2, d: '붓질하면 조준한 쪽으로 순간 이동', s: ['+붓 재사용|35% 빠름'], f: s => { s.blink += 190; s.brCd *= .65; } },
+  { id: 'gust', n: '부채 바람', t: '붓', g: 0, max: 2, d: '붓질하면 가까운 상대를 세게 날림', s: ['+피해|14', '+붓 재사용|20% 빠름'], f: s => { s.gust += 14; s.brCd *= .8; } },
+  { id: 'stomp', n: '떡메 치기', t: '몸', g: 0, max: 2, d: '상대 머리를 밟으면 큰 피해를 줌', s: [], f: s => { s.stomp += 1; } },
+  { id: 'slam', n: '천근추', t: '몸', g: 0, max: 2, d: '공중에서 아래를 누르면 내리꽂힘', s: [], f: s => { s.slam += 1; } },
+  { id: 'daze', n: '별 보기', t: '공', g: 0, max: 2, d: '두 번 맞힐 때마다 상대가 기절', s: [], f: s => { s.daze += 1; } },
+  { id: 'mine', n: '항아리 던지기', t: '붓', g: 1, max: 2, d: '붓질하면 둘레에 폭탄 항아리 셋이 생김', s: [], f: s => { s.mine += 1; } },
+  { id: 'mirror', n: '거울 먹', t: '공', g: 1, max: 2, d: '튕길 때마다 상대 쪽으로 꺾임', s: ['+튕김|2번', '-피해|−8%'], f: s => { s.bounce += 2; s.mirror = 1; s.dmg *= .92; } },
   // 난장판
-  { id: 'swap', n: '바꿔치기', t: '붓', w: 8, max: 1, d: ['붓질하면 상대와', '서로 자리가 뒤바뀜', '재사용 25% 빠르게'], f: s => { s.swap = 1; s.brCd *= .75; } },
-  { id: 'dizzy', n: '거꾸로 먹', t: '공', w: 8, max: 2, d: ['맞은 상대는 잠시', '왼쪽 오른쪽이', '거꾸로 움직임, 피해 +12%'], f: s => { s.flip += 1; s.dmg *= 1.12; } },
-  { id: 'moon', n: '달나라 붓', t: '붓', w: 8, max: 2, d: ['붓질하면 몇 초 동안', '온 세상이 무중력이 됨', '피해 +28%'], f: s => { s.moon += 1; s.dmg *= 1.28; } },
-  { id: 'chick', n: '꼬꼬댁 먹', t: '공', w: 8, max: 2, d: ['두 번 맞힐 때마다', '상대가 병아리로 변해', '도망만 다님'], f: s => { s.chick += 1; } },
-  { id: 'decoy', n: '먹물 허수아비', t: '붓', w: 8, max: 2, d: ['붓질한 자리에', '허수아비가 나타나', '대신 먹을 쏴 줌'], f: s => { s.decoy += 1; } },
-  { id: 'whale', n: '고래 등장', t: '공', w: 8, max: 2, d: ['5초마다 거대한 고래가', '화면을 뛰어넘으며', '모두 날려 버림'], f: s => { s.whale += 1; } },
-  { id: 'fart', n: '방귀 도약', t: '몸', w: 8, max: 2, d: ['공중 점프할 때마다', '지독한 구름을 남김', '공중 점프 +1번'], f: s => { s.fart += 1; s.air += 1; } },
-  { id: 'dice', n: '도깨비 주사위', t: '공', w: 8, max: 1, d: ['쏠 때마다 피해가 제멋대로', '여덟 발 중 한 발은', '4배짜리 대박'], f: s => { s.dice = 1; } },
-  { id: 'mochi', n: '찰떡 인연', t: '공', w: 8, max: 2, d: ['맞히면 둘 사이에', '찰떡이 쭉 늘어나', '서로 끌려감, 피해 +15%'], f: s => { s.mochi += 1; s.dmg *= 1.15; } },
-  { id: 'bubble', n: '방울 감옥', t: '공', w: 8, max: 2, d: ['맞은 상대가', '커다란 물방울에 갇혀', '둥실둥실 떠오름'], f: s => { s.bubble += 1; } },
-  { id: 'crazy', n: '미친 탱탱볼', t: '공', w: 8, max: 1, d: ['먹 방울이 12번 튕기며', '튕길수록 빨라짐', '피해 −10%'], f: s => { s.crazy = 1; s.bounce += 12; s.dmg *= .9; } },
-  { id: 'goblin', n: '도깨비 장난', t: '몸', w: 8, max: 2, d: ['4초마다 도깨비가', '무슨 짓을 벌일지', '아무도 모름, 피해 +15%'], f: s => { s.goblin += 1; s.dmg *= 1.15; } },
-  { id: 'thief', n: '먹 도둑', t: '붓', w: 8, max: 1, d: ['붓질하면 상대가 쏜', '모든 먹 방울을 훔쳐', '되돌려 보냄', '재사용 20% 느리게'], f: s => { s.thief = 1; s.brCd *= 1.2; } },
-  { id: 'stamp', n: '하늘 도장', t: '붓', w: 8, max: 2, d: ['붓질하면 상대 머리 위로', '집채만 한 도장이', '쾅 내리찍힘 (재사용 −20%)'], f: s => { s.stamp += 1; s.brCd *= .8; } },
+  { id: 'swap', n: '바꿔치기', t: '붓', g: 2, max: 1, d: '붓질하면 상대와 자리를 바꿈', s: ['+붓 재사용|25% 빠름'], f: s => { s.swap = 1; s.brCd *= .75; } },
+  { id: 'dizzy', n: '거꾸로 먹', t: '공', g: 1, max: 2, d: '맞은 상대는 좌우가 거꾸로 움직임', s: ['+피해|+12%'], f: s => { s.flip += 1; s.dmg *= 1.12; } },
+  { id: 'moon', n: '달나라 붓', t: '붓', g: 2, max: 2, d: '붓질하면 온 세상이 무중력이 됨', s: ['+피해|+38%'], f: s => { s.moon += 1; s.dmg *= 1.38; } },
+  { id: 'chick', n: '꼬꼬댁 먹', t: '공', g: 2, max: 2, d: '두 번 맞히면 상대가 병아리로 변함', s: [], f: s => { s.chick += 1; } },
+  { id: 'decoy', n: '먹물 허수아비', t: '붓', g: 1, max: 2, d: '붓질하면 대신 쏴 주는 허수아비가 나옴', s: [], f: s => { s.decoy += 1; } },
+  { id: 'whale', n: '고래 등장', t: '공', g: 2, max: 2, d: '5초마다 고래가 뛰어올라 모두 날려 버림', s: [], f: s => { s.whale += 1; } },
+  { id: 'fart', n: '방귀 도약', t: '몸', g: 1, max: 2, d: '공중에서 뛸 때마다 지독한 구름을 남김', s: ['+공중 점프|+1번'], f: s => { s.fart += 1; s.air += 1; } },
+  { id: 'dice', n: '도깨비 주사위', t: '공', g: 1, max: 1, d: '쏠 때마다 피해가 제멋대로', s: ['+여덟 발에 한 번|4배'], f: s => { s.dice = 1; } },
+  { id: 'mochi', n: '찰떡 인연', t: '공', g: 1, max: 2, d: '맞히면 찰떡으로 이어져 서로 끌려감', s: ['+피해|+30%'], f: s => { s.mochi += 1; s.dmg *= 1.3; } },
+  { id: 'bubble', n: '방울 감옥', t: '공', g: 2, max: 2, d: '맞은 상대가 물방울에 갇혀 떠오름', s: [], f: s => { s.bubble += 1; } },
+  { id: 'crazy', n: '미친 탱탱볼', t: '공', g: 2, max: 1, d: '튕길수록 빨라지는 먹', s: ['+튕김|12번', '+피해|+10%'], f: s => { s.crazy = 1; s.bounce += 12; s.dmg *= 1.1; } },
+  { id: 'goblin', n: '도깨비 장난', t: '몸', g: 2, max: 2, d: '4초마다 도깨비가 아무 장난이나 침', s: ['+피해|+15%'], f: s => { s.goblin += 1; s.dmg *= 1.15; } },
+  { id: 'thief', n: '먹 도둑', t: '붓', g: 2, max: 1, d: '붓질하면 상대 먹을 모두 훔쳐 되돌림', s: ['-붓 재사용|35% 느림'], f: s => { s.thief = 1; s.brCd *= 1.35; } },
+  { id: 'stamp', n: '하늘 도장', t: '붓', g: 2, max: 2, d: '붓질하면 상대 위로 거대한 도장이 쾅', s: ['+붓 재사용|20% 빠름'], f: s => { s.stamp += 1; s.brCd *= .8; } },
   // 버전 11
-  { id: 'after', n: '잔상 붓', t: '공', w: 7, max: 2, d: ['쏜 자리에 잔상이 남아', '잠시 뒤 한 번 더 쏨', '(피해 45%)'], f: s => { s.after += .45; } },
-  { id: 'hive', n: '벌집', t: '몸', w: 7, max: 2, d: ['맞으면 성난 벌', '네 마리가 튀어나와', '상대를 쫓아감'], f: s => { s.hive += 4; } },
-  { id: 'tramp', n: '방방이', t: '붓', w: 8, max: 2, d: ['붓질하면 발밑에', '방방이를 깔아 줌', '상대가 밟으면 아야!'], f: s => { s.tramp += 1; s.brCd *= .8; } },
-  { id: 'screen', n: '병풍', t: '붓', w: 7, max: 2, d: ['붓질하면 앞에', '병풍이 펼쳐져', '상대 먹을 막아 줌'], f: s => { s.screen += 1; } },
-  { id: 'fox', n: '여우불', t: '공', w: 7, max: 2, d: ['2.5초마다 여우불이', '하나씩 떠올라', '상대를 느긋하게 쫓음'], f: s => { s.fox += 1; } },
-  { id: 'stack', n: '티끌 모아 태산', t: '공', w: 7, max: 2, d: ['맞힐 때마다', '피해가 10%씩 쌓임', '(한 합 동안, 12번까지)'], f: s => { s.stack += .1; } },
-  { id: 'grudge', n: '오기', t: '몸', w: 7, max: 2, d: ['지고 있는 판 수만큼', '체력 +14%, 피해 +10%', '기본 체력 +10%'], f: s => { s.grudge += 1; s.hp *= 1.1; } },
-  { id: 'boar', n: '멧돼지 돌진', t: '몸', w: 7, max: 2, d: ['빠르게 달려가', '몸으로 들이받으면', '큰 피해, 이동 속도 +12%'], f: s => { s.boar += 1; s.speed *= 1.12; } },
-  { id: 'petal', n: '꽃불 먹', t: '공', w: 7, max: 1, d: ['먹 방울이 날아가다', '다섯 갈래 꽃불로', '활짝 터짐'], f: s => { s.petal = 1; } },
-  { id: 'hawk', n: '솔개 먹', t: '공', w: 6, max: 1, d: ['높이 날던 먹 방울이', '갑자기 상대를 향해', '내리꽂힘'], f: s => { s.hawk = 1; s.dmg *= .9; } },
-  { id: 'first', n: '선수 치기', t: '공', w: 7, max: 2, d: ['합마다 첫 명중은', '추가 피해 26,', '상대가 잠깐 기절'], f: s => { s.first += 1; } },
-  { id: 'magpie', n: '까치 먹', t: '공', w: 7, max: 2, d: ['맞힐 때마다 상대의', '먹 1발을 물어 와', '내 먹통에 넣음, 피해 +15%'], f: s => { s.magpie += 1; s.dmg *= 1.15; } },
-  { id: 'lid', n: '솥뚜껑', t: '몸', w: 7, max: 2, d: ['6초마다 한 번', '맞는 피해를 70% 막음'], f: s => { s.armor += 1; } },
+  { id: 'after', n: '잔상 붓', t: '공', g: 1, max: 2, d: '쏜 자리의 잔상이 한 번 더 쏨', s: ['+잔상 피해|45%'], f: s => { s.after += .45; } },
+  { id: 'hive', n: '벌집', t: '몸', g: 1, max: 2, d: '맞으면 성난 벌이 튀어나와 쫓아감', s: ['+벌|5마리'], f: s => { s.hive += 5; } },
+  { id: 'tramp', n: '방방이', t: '붓', g: 1, max: 2, d: '붓질하면 발밑에 방방이. 상대가 밟으면 아픔', s: ['+붓 재사용|20% 빠름'], f: s => { s.tramp += 1; s.brCd *= .8; } },
+  { id: 'screen', n: '병풍', t: '붓', g: 1, max: 2, d: '붓질하면 상대 먹을 막는 병풍이 펼쳐짐', s: [], f: s => { s.screen += 1; } },
+  { id: 'fox', n: '여우불', t: '공', g: 1, max: 2, d: '2초마다 상대를 쫓는 여우불이 떠오름', s: [], f: s => { s.fox += 1; } },
+  { id: 'boar', n: '멧돼지 돌진', t: '몸', g: 1, max: 2, d: '빠르게 달려가 들이받으면 큰 피해', s: ['+이동 속도|+12%'], f: s => { s.boar += 1; s.speed *= 1.12; } },
+  { id: 'petal', n: '꽃불 먹', t: '공', g: 2, max: 1, d: '날아가다 다섯 갈래 꽃불로 터짐', s: [], f: s => { s.petal = 1; } },
+  { id: 'hawk', n: '솔개 먹', t: '공', g: 1, max: 1, d: '높이 날다가 상대에게 내리꽂힘', s: ['+피해|+5%'], f: s => { s.hawk = 1; s.dmg *= 1.05; } },
+  { id: 'first', n: '선수 치기', t: '공', g: 0, max: 2, d: '합마다 첫 명중은 더 아프고 기절시킴', s: ['+추가 피해|14'], f: s => { s.first += 1; } },
+  { id: 'lid', n: '솥뚜껑', t: '몸', g: 0, max: 2, d: '6초마다 한 번 피해를 크게 막음', s: ['+막는 피해|70%'], f: s => { s.armor += 1; } },
 ];
 
 /* ---------- 무기 ---------- */
 const WEAPONS = [
-  { id: 'brush', n: '붓', d: '무엇이든 무난하게', q: '고르게 좋음', f: s => { s.dmg *= 1.14; } },
+  { id: 'brush', n: '붓', d: '무엇이든 무난하게', q: '고르게 좋음', f: s => { s.dmg *= 1.19; } },
   { id: 'fan', n: '부채', d: '가까이서 세 방울을 한꺼번에. 되받아치기 범위도 넓어요', q: '가까운 거리', f: s => { s.shots = 3; s.spread = 120; s.dmg *= .485; s.fire = 25; s.brR *= 1.25; s.speed *= 1.05; } },
-  { id: 'bamboo', n: '대나무통', d: '작은 먹을 와르르 쏟아 내요', q: '연사', f: s => { s.fire = 7; s.ammo = 13; s.dmg *= .42; s.reload = 100; s.bsize *= .75; } },
+  { id: 'bamboo', n: '대나무통', d: '작은 먹을 와르르 쏟아 내요', q: '연사', f: s => { s.fire = 7; s.ammo = 13; s.dmg *= .445; s.reload = 100; s.bsize *= .75; } },
   { id: 'stone', n: '벼루', d: '묵직한 먹 덩어리. 떨어진 자리에서 터져요', q: '한 방과 폭발', f: s => { s.fire = 38; s.ammo = 2; s.dmg *= 2.1; s.bsize *= 1.6; s.bspd *= .86; s.grav *= 1.5; s.boom = 60; s.recoil = 3; } },
-  { id: 'bow', n: '활', d: '참았다 쏠수록 세지는 빠른 화살', q: '먼 거리', f: s => { s.fire = 30; s.ammo = 3; s.bspd *= 1.45; s.grav *= .5; s.charge = .68; s.dmg *= .94; } },
-  { id: 'club', n: '도깨비 방망이', d: '되받아치기로 직접 후려쳐요. 먹은 조금 약해요', q: '몸싸움', f: s => { s.brHit = 14; s.brCd *= .55; s.brR *= 1.1; s.dmg *= .74; s.speed *= 1.08; } },
+  { id: 'bow', n: '활', d: '참았다 쏠수록 세지는 빠른 화살', q: '먼 거리', f: s => { s.fire = 30; s.ammo = 3; s.bspd *= 1.45; s.grav *= .5; s.charge = .64; s.dmg *= .92; } },
+  { id: 'club', n: '도깨비 방망이', d: '되받아치기로 직접 후려쳐요. 먹은 조금 약해요', q: '몸싸움', f: s => { s.brHit = 13; s.brCd *= .55; s.brR *= 1.1; s.dmg *= .74; s.speed *= 1.08; } },
 ];
 // 세 판째마다 규칙이 하나씩 바뀐다
 const RULES = [null, ['달밤', '몸이 둥실둥실 떠요'], ['먹통 잔치', '아무리 쏴도 먹이 안 떨어져요'], ['콩알 싸움', '둘 다 작아져요'], ['번갯발', '둘 다 아주 빨라요'], ['보따리 잔치', '보따리가 쉴 새 없이 떨어져요'], ['한 방 승부', '피해가 1.8배예요']];
@@ -449,12 +434,12 @@ function offerCards(s, who) {
   const out = [];
   while (out.length < 5) {
     let sum = 0;
-    for (const i of pool) sum += CARDS[i].w;
+    for (const i of pool) sum += ODDS[CARDS[i].g];
     let r = rnd(s) * sum, k = 0;
-    while (k < pool.length - 1 && (r -= CARDS[pool[k]].w) > 0) k++;
+    while (k < pool.length - 1 && (r -= ODDS[CARDS[pool[k]].g]) > 0) k++;
     out.push(pool[k]); pool.splice(k, 1);
   }
-  s.offer[who] = out; s.took[who] = -1;
+  s.offer[who] = out.sort((a, b) => CARDS[b].g - CARDS[a].g || a - b); s.took[who] = -1;   // 귀한 것부터 늘어놓는다
 }
 
 function startFall(s) {
@@ -735,7 +720,7 @@ function stepPlayer(s, i, input, was, now) {
     const e = s.pl[1 - i];
     if (!e.dead && Math.abs(e.x - p.x) < e.hw + p.hw && p.y + p.hh > e.y - e.hh && p.y + p.hh < e.y + 4) {
       p.sc = 25; p.vy = -14; p.sl = 0; p.aj = st.air; emit(s, 'stomp', i, s.f, p.x, p.y + p.hh);
-      hurt(s, 1 - i, 32 * st.stomp, i, 0, 6, 0); hitstop(s, 40, e.dead);
+      hurt(s, 1 - i, 38 * st.stomp, i, 0, 6, 0); hitstop(s, 40, e.dead);
     }
   }
   if (p.am > 0) p.am--;
@@ -761,13 +746,13 @@ function stepPlayer(s, i, input, was, now) {
   const heal = (st.root && p.rt > 28 ? .2 * st.root : 0) + (st.low && p.hp < st.hp * .35 ? st.low : 0);
   if (heal) p.hp = Math.min(st.hp, p.hp + heal);
   if (st.trail && p.gr >= 0 && Math.abs(p.vx) > 4 && s.f % 13 === 0) s.zn.push(zone(1, p.x, p.y + p.hh, 24, 60 + 50 * st.trail, i));
-  if (st.meteor && s.ph === PH_FIGHT && ++p.met >= 240 / st.meteor) {
+  if (st.meteor && s.ph === PH_FIGHT && ++p.met >= 180 / st.meteor) {
     p.met = 0; const e = s.pl[1 - i];
     addDrop(s, i, clamp(e.x + e.vx * 18, 20, W - 20), -80, 0, 11, 30, 25, { g: .12, ex: 95 }); emit(s, 'star', i, s.f, e.x, 0);
   }
   if (st.whale && s.ph === PH_FIGHT && ++p.wt >= 300 / st.whale) { p.wt = 0; callWhale(s, i); }
   if (st.goblin && s.ph === PH_FIGHT && ++p.gt >= 240 / st.goblin) { p.gt = 0; prank(s, i, now); }
-  if (st.fox && s.ph === PH_FIGHT && ++p.fo >= 150 / st.fox) { p.fo = 0; addDrop(s, i, p.x, p.y - p.hh - 16, 0, -4.2, 15, 9, { g: 0, hm: .16 }); emit(s, 'fox', i, s.nid, p.x, p.y - p.hh - 16); }
+  if (st.fox && s.ph === PH_FIGHT && ++p.fo >= 120 / st.fox) { p.fo = 0; addDrop(s, i, p.x, p.y - p.hh - 16, 0, -4.2, 19, 9, { g: 0, hm: .16 }); emit(s, 'fox', i, s.nid, p.x, p.y - p.hh - 16); }
   if (st.boar && p.bo <= 0 && Math.abs(p.vx) >= 5) {
     const e = s.pl[1 - i], d = p.vx > 0 ? 1 : -1;
     if (!e.dead && (e.x - p.x) * d > -4 && Math.abs(e.x - p.x) < e.hw + p.hw + 6 && Math.abs(e.y - p.y) < e.hh + p.hh) { p.bo = 45; s.ev.push({ f: s.f, type: 'hit', who: i, id: s.f, x: (e.x + p.x) / 2, y: (e.y + p.y) / 2, v: 22, o: 0, dx: d, dy: -.3 }); hurt(s, 1 - i, 22 * st.boar, i, d * 9, -6, 0); hitstop(s, 45, e.dead); p.vx = -d * 4; }
@@ -812,10 +797,10 @@ function stepPlayer(s, i, input, was, now) {
       emit(s, 'gust', i, s.f, p.x, p.y, st.brR * 2.6);
       if (l < st.brR * 2.6) { foe.vx = dx / l * st.gust; foe.vy = dy / l * st.gust - 5; foe.slow = Math.max(foe.slow, 35); hurt(s, 1 - i, 14, i, 0, 0, 0); }
     }
-    if (st.mine) for (let k = 0; k < 3; k++) s.zn.push(zone(2, p.x + (k - 1) * 100, p.y - (k === 1 ? 70 : 20), 82, 34 + k * 9, i, 31 * st.mine));
+    if (st.mine) for (let k = 0; k < 3; k++) s.zn.push(zone(2, p.x + (k - 1) * 100, p.y - (k === 1 ? 70 : 20), 82, 34 + k * 9, i, 38 * st.mine));
     if (st.hush && !foe.dead) { emit(s, 'gust', i, s.f, p.x, p.y, 230); if ((foe.x - p.x) * (foe.x - p.x) + (foe.y - p.y) * (foe.y - p.y) < 230 * 230) { foe.mu = 60 + 30 * st.hush; emit(s, 'hush', 1 - i, s.f, foe.x, foe.y); } }
     if (st.moon) { s.zg = Math.max(s.zg, 150 + 60 * st.moon); emit(s, 'moon', i, s.f, p.x, p.y); }
-    if (st.decoy) { s.zn.push(zone(4, p.x, p.y, 20, 280 + 80 * st.decoy, i, 17)); emit(s, 'decoy', i, s.f, p.x, p.y); }
+    if (st.decoy) { s.zn.push(zone(4, p.x, p.y, 20, 280 + 80 * st.decoy, i, 25)); emit(s, 'decoy', i, s.f, p.x, p.y); }
     if (st.stamp && !foe.dead) dropStamp(s, i);
     if (st.thief) for (const q of s.bl) if (q.o !== i) {
       const dx = foe.x - q.x, dy = foe.y - q.y, l = Math.sqrt(dx * dx + dy * dy) || 1, v = Math.max(13, Math.sqrt(q.vx * q.vx + q.vy * q.vy));
@@ -962,7 +947,7 @@ function hurt(s, i, d, by, kx, ky, kind) {
 
 function strike(s, b, i, mul) {
   const p = s.pl[i], me = s.pl[b.o];
-  const far = b.gw ? Math.min(b.st ? 2.2 : 1, b.ds / 850) : 0, near = me.st.hound && Math.abs(me.x - p.x) + Math.abs(me.y - p.y) < 250 ? 1.5 : 1, d = b.d * mul * (1 + b.gw * 1.1 * far) * near + p.hp * me.st.giant + (me.st.first && !me.fs ? 26 * me.st.first : 0);
+  const far = b.gw ? Math.min(b.st ? 2.2 : 1, b.ds / 850) : 0, near = me.st.hound && Math.abs(me.x - p.x) + Math.abs(me.y - p.y) < 250 ? 1.5 : 1, d = b.d * mul * (1 + b.gw * 1.1 * far) * near + p.hp * me.st.giant + (me.st.first && !me.fs ? 14 * me.st.first : 0);
   if (far > .3) { s.hz = Math.max(s.hz, Math.round(50 + 170 * far)); emit(s, 'haze', b.o, b.id, b.x, b.y, far); }
   const v = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1, k = 3.8 * b.kb * Math.min(1.6, .6 + d / 60);
   const before = p.hp;
@@ -979,7 +964,7 @@ function strike(s, b, i, mul) {
   if (p.dead) return;
   if (me.st.daze && p.dzc <= 0 && ++me.dn % 2 === 0) { p.dz = 24 + 14 * me.st.daze; p.dzc = p.dz + 100; emit(s, 'daze', i, s.f, p.x, p.y); }
   if (me.st.flip && p.cf <= 0) { p.cf = 60 + 40 * me.st.flip; emit(s, 'flip', i, s.f, p.x, p.y); }
-  if (me.st.chick && ++me.cn % 2 === 0) { p.ck = 80 + 50 * me.st.chick; p.bb = 0; emit(s, 'chick', i, s.f, p.x, p.y); }
+  if (me.st.chick && ++me.cn % 2 === 0) { p.ck = 105 + 50 * me.st.chick; p.bb = 0; emit(s, 'chick', i, s.f, p.x, p.y); }
   if (me.st.mochi) { p.tt = 90 + 60 * me.st.mochi; emit(s, 'mochi', i, s.f, p.x, p.y); }
   if (me.st.bubble && p.bc <= 0 && p.ck <= 0) { p.bb = 24 + 14 * me.st.bubble; p.bc = p.bb + 210; p.gr = -1; emit(s, 'bubble', i, s.f, p.x, p.y); }
   if (b.po) { p.poT = 180; p.poD = d * b.po / 180; }
@@ -1036,7 +1021,7 @@ function solidAt(s, now, x, y, q) {
 
 // true면 계속 살아 있음
 function stepBullet(s, b, now) {
-  if (++b.t > (b.cz ? 600 : b.st ? 460 : 320)) return false;
+  if (++b.t > (b.cz ? 600 : b.st ? 300 : 320)) return false;
   const e = s.pl[1 - b.o];
   b.vy += s.zg > 0 ? b.g * .1 : b.g;
   for (const z of MAPS[s.map].w || []) if (b.x > z.x && b.x < z.x + z.w && b.y > z.y) b.vy -= .32;
@@ -1051,7 +1036,7 @@ function stepBullet(s, b, now) {
     let dx = cosA(me.a), dy = sinA(me.a), l = 1;
     if (me.ad) { dx = me.x + dx * me.ad - b.x; dy = me.y + dy * me.ad - b.y; l = Math.sqrt(dx * dx + dy * dy) || 1; }
     if (!me.ad || l > 26) {
-      const nx = b.vx + dx / l * v * .15, ny = b.vy + dy / l * v * .15, nv = Math.sqrt(nx * nx + ny * ny) || 1;
+      const nx = b.vx + dx / l * v * .115, ny = b.vy + dy / l * v * .115, nv = Math.sqrt(nx * nx + ny * ny) || 1;
       b.vx = nx / nv * v; b.vy = ny / nv * v;
     }
   }
@@ -1131,7 +1116,7 @@ function wallHit(s, b, k, now, x, y) {
 // 먹물 한판 - 온라인
 // 1) RollbackSession: 두 컴퓨터가 입력만 주고받고, 늦게 온 입력은 되감아 다시 계산한다.
 // 2) Link: 공개 PeerServer 중개로 서로를 찾은 뒤 WebRTC로 직접 연결한다.
-const NET_VERSION = 11;
+const NET_VERSION = 12;
 
 class RollbackSession {
   // opt: { me, seed, delay, send(packet), onEvent(ev), solo(state)=>input }
@@ -1416,7 +1401,7 @@ class Queue {
 
 // AI 상대. 상대를 사람처럼 조금 늦게 보고(react), 본 것에서 앞일을 여러 갈래 돌려 본 뒤 가장 나은 길로 움직인다.
 // 규칙(step)을 그대로 돌려 보므로 부적 효과를 따로 가르치지 않아도 안다. 상대의 입력이나 앞으로 나올 난수는 엿보지 않는다.
-const CHARM = { steer: 0.7, cloud: 0.45, straight: 0.4, thief: 0.36, first: 0.35, again: 0.31, scroll: 0.24, heavy: 0.23, fuse: 0.22, clock: 0.21, bubble: 0.2, daze: 0.2, giant: 0.2, charge: 0.2, big: 0.18, bigbrush: 0.18, spill: 0.18, sky: 0.17, orbit: 0.16, wave: 0.15, echo: 0.12, ghost: 0.12, herb: 0.11, petal: 0.11, swallow: 0.11, mirror: 0.09, frost: 0.09, far: 0.09, small: 0.09, bounce: 0.08, root: 0.08, fart: 0.07, lid: 0.06, spring: 0.06, stamp: 0.06, tea: 0.06, guard: 0.05, vigor: 0.05, wind: 0.04, strider: 0.03, boar: 0.02, hand: 0.02, whirl: 0.02, hound: 0.02, bolt: 0.01, gust: 0.01, rain: 0, cotton: 0, blink: -0.02, swap: -0.02, dice: -0.02, screen: -0.03, hush: -0.03, firefly: -0.05, kite: -0.05, double: -0.06, slam: -0.07, after: -0.08, greed: -0.09, pool: -0.1, goblin: -0.11, tramp: -0.11, split: -0.11, rage: -0.11, triple: -0.12, grudge: -0.12, magpie: -0.12, leech: -0.13, whale: -0.13, dizzy: -0.15, boom: -0.16, dash: -0.16, stomp: -0.16, nail: -0.17, stack: -0.18, rapid: -0.19, push: -0.19, moon: -0.2, refund: -0.2, hive: -0.2, hawk: -0.2, decoy: -0.21, last: -0.22, chick: -0.24, fox: -0.26, mochi: -0.26, poison: -0.27, thorn: -0.27, mine: -0.28, back: -0.29, crazy: -0.3, meteor: -0.41 };
+const CHARM = { steer: 0.39, scroll: 0.34, again: 0.28, hand: 0.28, fart: 0.27, strider: 0.23, first: 0.23, gust: 0.22, straight: 0.21, bubble: 0.19, heavy: 0.17, mirror: 0.17, daze: 0.17, herb: 0.16, big: 0.12, tea: 0.12, thief: 0.12, stamp: 0.11, bolt: 0.11, petal: 0.11, hawk: 0.08, bigbrush: 0.07, blink: 0.07, swap: 0.07, spill: 0.06, orbit: 0.05, frost: 0.04, echo: 0.04, boar: 0.03, far: 0.03, cloud: 0.03, stomp: 0.02, wind: -0.01, push: -0.02, triple: -0.02, crazy: -0.02, pool: -0.02, dash: -0.03, rapid: -0.03, goblin: -0.04, decoy: -0.04, firefly: -0.04, swallow: -0.04, after: -0.04, dice: -0.04, whirl: -0.04, fuse: -0.05, double: -0.06, bounce: -0.06, tramp: -0.06, hound: -0.07, ghost: -0.08, moon: -0.09, vigor: -0.1, mochi: -0.11, whale: -0.11, leech: -0.11, wave: -0.11, slam: -0.12, last: -0.12, split: -0.14, thorn: -0.16, lid: -0.16, meteor: -0.17, chick: -0.18, hive: -0.18, poison: -0.2, screen: -0.2, rain: -0.24, boom: -0.28, dizzy: -0.3, fox: -0.31, mine: -0.38 };
 const BOT_W = { far: 380, dist: .02, floor: 14, edge: 4, sight: 7, ammo: 5, brush: 7, own: 1.12, low: .1, state: .16 };
 // lv 0(순함) ~ 1(지옥). think: 한 프레임에 상상해 보는 갈래 수, ms: 한 프레임에 쓸 수 있는 시간
 function botLevel(lv) {
@@ -2248,10 +2233,11 @@ const Rank = (() => {
 //  · 엽전은 놀아서만 번다. 상자에서는 아직 없는 부적만 나와서 헛뽑기가 없다
 //  · 부적은 종류가 늘 뿐 세기가 세지지 않는다. 친구 대결과 연습에서는 모든 부적과 무기를 쓴다
 const Shop = (() => {
-  const START = ['triple', 'heavy', 'bounce', 'root', 'wind', 'cloud', 'rapid', 'boom', 'leech', 'poison', 'frost', 'straight', 'bigbrush', 'tea', 'echo', 'dash', 'small', 'big', 'spring', 'last', 'kite', 'thorn', 'rage', 'push', 'double', 'orbit', 'far', 'steer', 'charge', 'blink', 'gust', 'cotton', 'stomp', 'bolt', 'split', 'hound'];
-  const TOP = ['swap', 'moon', 'whale', 'goblin', 'stamp', 'chick', 'thief', 'bubble', 'meteor', 'crazy', 'again', 'petal'], MID = ['dice', 'decoy', 'mochi', 'dizzy', 'fart', 'hive', 'fox', 'boar', 'hawk', 'screen', 'tramp', 'after', 'whirl', 'clock', 'ghost', 'mine', 'swallow', 'firefly'];
+  const START = ['triple', 'heavy', 'bounce', 'wind', 'cloud', 'rapid', 'boom', 'leech', 'poison', 'frost', 'straight', 'bigbrush', 'tea', 'echo', 'dash', 'big', 'last', 'thorn', 'push', 'double', 'orbit', 'far', 'steer', 'blink', 'gust', 'stomp', 'bolt', 'split', 'hound'];
+  // 버전 12에서 뺀 부적. 상자에서 뽑았던 사람에게는 한 장에 엽전 50개로 돌려준다
+  const GONE = ['refund', 'stack', 'grudge', 'guard', 'magpie', 'giant', 'sky', 'nail', 'hush', 'clock', 'greed', 'back'], BACK = 50;
   const GRADE = ['흔함', '귀함', '전설'], RATE = [70, 25, 5], PRICE = 100, PER = 2, PITY = 20;
-  const grade = (id) => TOP.includes(id) ? 2 : MID.includes(id) ? 1 : 0;
+  const grade = (id) => CARDS.find(c => c.id === id).g;
   const GUNS = { brush: 0, fan: 0, bamboo: 200, club: 250, bow: 300, stone: 350 };
   const FINISH = [['', '먹 튀기기', 0], ['flower', '꽃잎 날리기', 150], ['ice', '얼음 깨기', 200], ['coin', '엽전 쏟기', 250], ['spark', '불꽃놀이', 300]].map(([id, n, p]) => ({ id, n, p }));
   const QUESTS = [['play', '승부 두 번 끝내기', 2], ['win', '승부 한 번 이기기', 1], ['fall', '합 여섯 번 따내기', 6], ['hit', '먹으로 60번 맞히기', 60], ['parry', '붓으로 먹 8번 되받아치기', 8], ['bag', '보따리 5개 줍기', 5], ['air', '공중에서 40번 뛰기', 40], ['emo', '이모티콘 3번 보내기', 3]].map(([id, n, to]) => ({ id, n, to })), QPAY = 40;
@@ -2260,7 +2246,7 @@ const Shop = (() => {
   const blank = (w = 0) => ({ c: 0, own: [], box: Math.min(12, 2 + Math.floor(w / 3)), pity: 0, guns: [], gun: 'brush', fin: [], ko: '', qd: '', q: [0, 0, 0], qb: 0 });
   function clean(o, w = 0) {
     const b = blank(int(w, 0, 9999)); if (!o || typeof o !== 'object') return b; const uniq = (a, f) => Array.isArray(a) ? [...new Set(a.filter(f))] : [];
-    b.c = int(o.c, 0, 999999); b.box = int(o.box, b.box, 99); b.pity = int(o.pity, 0, PITY); b.own = uniq(o.own, id => CARDS.some(c => c.id === id) && !START.includes(id)); b.guns = uniq(o.guns, id => GUNS[id] > 0); b.fin = uniq(o.fin, id => FINISH.some(f => f.p && f.id === id));
+    b.c = int(int(o.c, 0, 999999) + BACK * uniq(o.own, id => GONE.includes(id)).length, 0, 999999); b.box = int(o.box, b.box, 99); b.pity = int(o.pity, 0, PITY); b.own = uniq(o.own, id => CARDS.some(c => c.id === id) && !START.includes(id)); b.guns = uniq(o.guns, id => GUNS[id] > 0); b.fin = uniq(o.fin, id => FINISH.some(f => f.p && f.id === id));
     if (WEAPONS.some(g => g.id === o.gun)) b.gun = o.gun; if (b.fin.includes(o.ko)) b.ko = o.ko; if (/^\d{4}-\d\d-\d\d$/.test(o.qd)) b.qd = o.qd; if (Array.isArray(o.q)) b.q = [0, 1, 2].map(i => int(o.q[i], 0, 999)); b.qb = o.qb ? 1 : 0; return b;
   }
   const has = (p, id) => START.includes(id) || p.own.includes(id), left = (p) => CARDS.filter(c => !has(p, c.id)).map(c => c.id);
@@ -2341,7 +2327,7 @@ const Render = (() => {
     const k = Math.min(innerWidth / W, innerHeight / H), d = Math.min(cap, devicePixelRatio || 1);
     const nw = Math.max(2, Math.round(W * k * d)), nh = Math.max(2, Math.round(H * k * d)); cv.style.width = W * k + 'px'; cv.style.height = H * k + 'px'; cv.style.setProperty('--cover', Math.max(innerWidth / W, innerHeight / H) / k);
     if (force !== true && cv.width === nw && cv.height === nh) return;
-    cv.width = nw; cv.height = nh; drop(bg); drop(mist); blocks.forEach(b => b && drop(b.o)); cards.forEach(a => { drop(a.cold); drop(a.hot); }); blocks = []; bg = null;
+    cv.width = nw; cv.height = nh; drop(bg); drop(mist); blocks.forEach(b => b && drop(b.o)); cards.forEach(a => { drop(a.cold); drop(a.hot); }); hiKey = ''; blocks = []; bg = null;
     post.width = cv.width; post.height = cv.height; scale = cv.width / W; bgKey = ''; blockMap = -99; cards.clear(); thumbs.forEach(drop); thumbs.clear(); mist = blob = null;
   }
   const canvas = (w, h, s = scale) => { const o = document.createElement('canvas'); o.width = Math.max(1, Math.ceil(w * s)); o.height = Math.max(1, Math.ceil(h * s)); const x = o.getContext('2d'); x.scale(s, s); return [o, x]; };
@@ -2701,44 +2687,64 @@ const Render = (() => {
   }
 
   /* ---------- 부적 ---------- */
-  const CW = 228, CH = 350, CG = 12, CY = 214;
+  // 카드는 따로 얹은 화면(hi)에 기기 본래 해상도로 그린다. 게임 화면은 빠르기 때문에 해상도를 낮춰서 글씨가 번진다
+  const CW = 240, CH = 446, CG = 10, CY = 148;
   const cardRect = (i) => ({ x: (W - CW * 5 - CG * 4) / 2 + i * (CW + CG), y: CY, w: CW, h: CH });
-  const RB = { x: W / 2 - 122, y: 650, w: 244, h: 50 }; const rerollAt = (x, y) => rolls && x > RB.x && x < RB.x + RB.w && y > RB.y - 6 && y < RB.y + RB.h + 10;
+  const RB = { x: W / 2 - 122, y: 646, w: 244, h: 54 }; const rerollAt = (x, y) => rolls && x > RB.x && x < RB.x + RB.w && y > RB.y - 6 && y < RB.y + RB.h + 10;
   function cardAt(x, y) { for (let i = 0; i < 5; i++) { const r = cardRect(i); if (x > r.x && x < r.x + r.w && y > r.y - 14 && y < r.y + r.h) return i + 1; } return 0; }
-  function cardArt(id) {
-    if (cards.has(id)) return cards.get(id);
-    const k = CARDS[id], [o, x] = canvas(CW, CH), r = seeded(id * 71 + 9), rare = k.w <= 5, tc = TYPEC[k.t];
-    const rim = rare ? ['#fff6c4', '#f3b92e', '#a8690e'] : k.t === '공' ? ['#ff9a7c', '#c43a22', '#7d1c0f'] : k.t === '붓' ? ['#8db8f5', '#2f64b4', '#163767'] : ['#b9dd97', '#4f8a45', '#24502a'];
-    let g = x.createLinearGradient(0, 0, CW, CH); g.addColorStop(0, rim[0]); g.addColorStop(.45, rim[1]); g.addColorStop(1, rim[2]); x.fillStyle = INKC; rr(0, 0, CW, CH, 20, x); x.fill(); x.fillStyle = g; rr(3, 3, CW - 6, CH - 6, 17, x); x.fill();
-    x.fillStyle = INKC; rr(11, 11, CW - 22, CH - 22, 12, x); x.fill(); x.save(); rr(13, 13, CW - 26, CH - 26, 10, x); x.clip();
-    g = x.createLinearGradient(0, 180, 0, CH); g.addColorStop(0, '#fffaf0'); g.addColorStop(1, '#f0dcb0'); x.fillStyle = g; x.fillRect(0, 0, CW, CH);
-    for (let i = 0; i < 90; i++) { x.strokeStyle = r() < .5 ? 'rgba(150,100,30,.12)' : 'rgba(255,255,255,.5)'; x.lineWidth = .8; const a = r() * CW, b = 180 + r() * 170; x.beginPath(); x.moveTo(a, b); x.lineTo(a + (r() - .5) * 34, b + (r() - .5) * 16); x.stroke(); }
-    x.save(); x.translate(13, 13); Art.card(x, id, CW - 26, 176); x.restore(); g = x.createLinearGradient(0, 13, 0, 60); g.addColorStop(0, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(13, 13, CW - 26, 50); x.restore();
-    // 이름 띠
-    x.fillStyle = INKC; x.beginPath(); x.moveTo(-1, 183); x.lineTo(CW + 1, 179); x.lineTo(CW - 6, 201); x.lineTo(CW + 1, 222); x.lineTo(-1, 225); x.lineTo(6, 203); x.fill(); g = x.createLinearGradient(0, 184, 0, 222); g.addColorStop(0, rim[0]); g.addColorStop(.25, rim[1]); g.addColorStop(1, rim[1]); x.fillStyle = g; x.beginPath(); x.moveTo(4, 187); x.lineTo(CW - 4, 183); x.lineTo(CW - 11, 201); x.lineTo(CW - 4, 218); x.lineTo(4, 221); x.lineTo(11, 203); x.fill();
-    x.lineJoin = 'round'; x.font = `400 29px ${SERIF}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 6; x.strokeStyle = INKC; x.strokeText(k.n, CW / 2, 203); x.fillStyle = '#fff'; x.fillText(k.n, CW / 2, 203);
-    // 갈래 표시
-    const tn = { '공': '공격', '붓': '붓', '몸': '몸' }[k.t], tw = tn.length * 16 + 18; x.fillStyle = INKC; rr(CW - tw - 17, 17, tw, 27, 9, x); x.fill(); text(tn, CW - 17 - tw / 2, 31, 15, rare ? '#ffd76a' : CREAM, 'center', SANS, '700', x);
-    const lh = 25, y0 = 282 - (k.d.length - 1) * lh / 2; k.d.forEach((t, j) => { let z = 17.5; x.font = `700 ${z}px ${SANS}`; const w = x.measureText(t).width; if (w > CW - 40) z *= (CW - 40) / w; text(t, CW / 2, y0 + j * lh, z, '#38200c', 'center', SANS, '700', x); });
-    const S = 26, bake = (col, blur, dy) => { const [p, q] = canvas(CW + S * 2, CH + S * 2); q.shadowColor = col; q.shadowBlur = blur * scale; q.shadowOffsetY = dy * scale; q.drawImage(o, S, S, CW, CH); return p; };
-    const art = { S, cold: bake('rgba(28,20,20,.5)', 12, 7), hot: bake('#fff3b0', 24, 0) }; drop(o); cards.set(id, art); return art;
+  const RIM = [['#ead7ae', '#a98450', '#644420'], ['#d9ceff', '#7f5cd6', '#40298c'], ['#fff6c4', '#f3b92e', '#a8690e']], GRADEC = ['#5d4a34', '#5b38b8', '#a45f00'];
+  // 낱말 단위로 줄을 나누고, 줄 길이가 고르게 되도록 폭을 좁힌다
+  function wrap(x, s, max) {
+    const ws = s.split(' '), fit = (w) => { const out = ['']; for (const q of ws) { const n = out[out.length - 1], m = n ? n + ' ' + q : q; if (n && x.measureText(m).width > w) out.push(q); else out[out.length - 1] = m; } return out; };
+    let best = fit(max); for (let w = max - 8; w > max * .45; w -= 8) { const f = fit(w); if (f.length > best.length || f.some(l => x.measureText(l).width > w + .5)) break; best = f; } return best;
   }
+  function cardArt(id) {
+    const key = id + '@' + scale; if (cards.has(key)) return cards.get(key);
+    const k = CARDS[id], [o, x] = canvas(CW, CH), r = seeded(id * 71 + 9), rim = RIM[k.g], band = k.t === '공' ? ['#ef6a4e', '#bd3620'] : k.t === '붓' ? ['#5f93e0', '#2a5cab'] : ['#7fb563', '#44803b'];
+    let g = x.createLinearGradient(0, 0, CW, CH); g.addColorStop(0, rim[0]); g.addColorStop(.45, rim[1]); g.addColorStop(1, rim[2]); x.fillStyle = INKC; rr(0, 0, CW, CH, 20, x); x.fill(); x.fillStyle = g; rr(3, 3, CW - 6, CH - 6, 17, x); x.fill();
+    x.fillStyle = INKC; rr(9, 9, CW - 18, CH - 18, 12, x); x.fill(); x.save(); rr(11, 11, CW - 22, CH - 22, 10, x); x.clip(); x.fillStyle = '#fffaf0'; x.fillRect(0, 0, CW, CH);
+    x.save(); x.translate(11, 11); Art.card(x, id, CW - 22, 150); x.restore(); x.restore();
+    // 이름 띠: 색이 갈래(공격, 붓, 몸)를 알려 준다
+    x.fillStyle = INKC; x.fillRect(9, 156, CW - 18, 54); g = x.createLinearGradient(0, 159, 0, 207); g.addColorStop(0, band[0]); g.addColorStop(.3, band[1]); g.addColorStop(1, band[1]); x.fillStyle = g; x.fillRect(11, 159, CW - 22, 48);
+    let z = 35; x.font = `400 ${z}px ${SERIF}`; z = Math.min(z, z * (CW - 36) / x.measureText(k.n).width); x.lineJoin = 'round'; x.font = `400 ${z}px ${SERIF}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 5; x.strokeStyle = 'rgba(28,20,24,.85)'; x.strokeText(k.n, CW / 2, 184); x.fillStyle = '#fff'; x.fillText(k.n, CW / 2, 184);
+    const chip = (s, right, y, col, ink) => { x.font = `800 17px ${SANS}`; const w = x.measureText(s).width + 18, px = right ? CW - 16 - w : 16; x.fillStyle = INKC; rr(px - 2, y - 2, w + 4, 31, 10, x); x.fill(); x.fillStyle = col; rr(px, y, w, 27, 8, x); x.fill(); text(s, px + w / 2, y + 14.5, 17, ink, 'center', SANS, '800', x); };
+    chip(Shop.GRADE[k.g], true, 17, GRADEC[k.g], '#fff'); chip({ '공': '공격', '붓': '붓', '몸': '몸' }[k.t], false, 17, '#fffaf0', TYPEC[k.t]);
+    // 효과 한 문장은 크게, 수치는 아래에 한 줄씩. 좋으면 초록, 나쁘면 빨강
+    const RH = 40, top = 214, end = CH - 15 - k.s.length * RH; let S0 = k.s.length > 2 ? 23 : 25, lines; for (; ; S0--) { x.font = `700 ${S0}px ${SANS}`; lines = wrap(x, k.d, CW - 34); if (S0 <= 18 || lines.length * S0 * 1.28 <= end - top - 6) break; }
+    const lh = S0 * 1.28, y0 = (top + end) / 2 - (lines.length - 1) * lh / 2; lines.forEach((l, j) => text(l, CW / 2, y0 + j * lh, S0, '#241712', 'center', SANS, '700', x));
+    k.s.forEach((q, j) => {
+      const ok = q[0] === '+', [a, b] = q.slice(1).split('|'), y = end + j * RH; x.fillStyle = ok ? '#dcefcb' : '#f9d9cd'; rr(17, y, CW - 34, RH - 4, 9, x); x.fill();
+      let m = 19, n = 22; for (; ;) { x.font = `700 ${m}px ${SANS}`; const wa = x.measureText(a).width; x.font = `800 ${n}px ${SANS}`; if (wa + x.measureText(b).width <= CW - 60 || m < 13) break; m -= .5; n -= .5; }
+      text(a, 26, y + 18.5, m, '#33241b', 'left', SANS, '700', x); text(b, CW - 26, y + 18.5, n, ok ? '#17652a' : '#a8200f', 'right', SANS, '800', x);
+    });
+    const S = 26, bake = (col, blur, dy) => { const [p, q] = canvas(CW + S * 2, CH + S * 2); q.shadowColor = col; q.shadowBlur = blur * scale; q.shadowOffsetY = dy * scale; q.setTransform(1, 0, 0, 1, 0, 0); q.drawImage(o, Math.round(S * scale), Math.round(S * scale)); return p; };
+    const art = { S, cold: bake('rgba(28,20,20,.5)', 12, 7), hot: bake('#ffe36a', 24, 0) }; drop(o); cards.set(key, art); return art;
+  }
+  // 다 깔린 뒤에는 기울이거나 늘리지 않고 화면 점에 딱 맞춰 그려서 글씨가 번지지 않는다
   function drawCard(id, i, hot, took, faded, who, num, age) {
-    const r = cardRect(i), u = clamp((age - i * 4) / 14, 0, 1), e = 1 - Math.pow(1 - u, 3);
-    c.save(); c.globalAlpha = (faded ? .25 : 1) * e; c.translate(r.x + CW / 2, r.y + CH / 2 + (1 - e) * 130 - (hot ? 16 : 0)); c.rotate((i - 2) * .009 + (hot ? Math.sin(clockT * .09) * .012 : 0) + (1 - e) * .2); if (hot) c.scale(1.06, 1.06);
-    const art = cardArt(id); c.drawImage(hot ? art.hot : art.cold, -CW / 2 - art.S, -CH / 2 - art.S, CW + art.S * 2, CH + art.S * 2);
-    if (num) { c.fillStyle = INKC; c.beginPath(); c.arc(-CW / 2 + 32, -CH / 2 + 32, 14, 0, 7); c.fill(); text(String(i + 1), -CW / 2 + 32, -CH / 2 + 33, 17, CREAM, 'center', SANS); }
+    const r = cardRect(i), u = clamp((age - i * 4) / 14, 0, 1), e = 1 - Math.pow(1 - u, 3), art = cardArt(id), snap = (v) => Math.round(v * scale) / scale;
+    c.save(); c.globalAlpha = (faded ? .25 : 1) * e; const x = snap(r.x - art.S), y = snap(r.y - art.S + (1 - e) * 130 - (hot ? 12 : 0)), p = hot ? art.hot : art.cold; c.drawImage(p, x, y, p.width / scale, p.height / scale); c.translate(r.x + CW / 2, y + art.S + CH / 2);
+    if (num) { c.fillStyle = INKC; c.beginPath(); c.arc(0, -CH / 2 + 3, 17, 0, 7); c.fill(); text(String(i + 1), 0, -CH / 2 + 4, 21, CREAM, 'center', SANS); }
     if (took) { c.rotate(-.18); c.strokeStyle = c.fillStyle = COL[who]; c.lineWidth = 9; c.strokeRect(-64, -64, 128, 128); text('결', 0, 4, 96, COL[who]); } c.restore();
+  }
+  let hi = null, hx = null, hs = 1, hiKey = '';
+  function hideCards() { if (!hi || hi.hidden) return; hi.hidden = true; hiKey = ''; for (const [k, a] of cards) if (k.endsWith('@' + hs)) { drop(a.cold); drop(a.hot); cards.delete(k); } }
+  function overlay(v) {
+    if (!hi) { hi = document.createElement('canvas'); hi.id = 'cards'; hx = hi.getContext('2d'); cv.after(hi); }
+    const s = v.cur, w = Math.round(cv.offsetWidth * Math.min(3, devicePixelRatio || 1)), h = Math.round(w * H / W); if (hi.hidden) hi.hidden = false;
+    if (hi.width !== w || hi.height !== h) { hi.width = w; hi.height = h; hs = w / W; hiKey = ''; } const place = [cv.offsetLeft, cv.offsetTop, cv.offsetWidth, cv.offsetHeight].join(); if (hi.place !== place) { hi.place = place; const p = place.split(','); hi.style.cssText = `left:${p[0]}px;top:${p[1]}px;width:${p[2]}px;height:${p[3]}px`; }
+    const fonts = document.fonts ? document.fonts.size + document.fonts.status : '', tip = v.my >= 88 && v.my <= 120 ? Math.round(v.mx / 8) : -1, key = JSON.stringify([s.offer, s.took, s.hov, s.rr, v.sel, Math.min(s.t, 40), v.names, v.touch, rerollAt(v.mx, v.my), tip, fonts]); if (key === hiKey) return; hiKey = key;
+    const c0 = c, s0 = scale; c = hx; scale = hs; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h); c.setTransform(scale, 0, 0, scale, 0, 0); try { drawDraft(v); drawTip(v); } finally { c = c0; scale = s0; }
   }
   function drawDraft(v) {
     const s = v.cur, me = v.me, mine = s.offer[me], show = mine ? me : 1 - me, list = s.offer[show]; if (!list) return;
     const first = s.offer[0] && s.offer[1], took = s.took[show]; let head, sub;
     if (mine) { head = took >= 0 ? (first && s.took[1 - me] < 0 ? `${v.names[1 - me]} 고르는 중…` : '좋아요!') : '부적을 하나 고르세요'; sub = first ? '첫 부적은 둘 다 하나씩 받아요' : '진 쪽이 강해질 차례예요'; }
     else { head = `${v.names[show]} 고르는 중…`; sub = '상대가 어떤 부적을 집는지 지켜보세요'; }
-    stroke(W / 2, 134, 600, 66, INKC, 5); text(head, W / 2, 134, 42, CREAM); outlined(sub, W / 2, 604, 19, INKC, CREAM, 4, SANS);
+    stroke(W / 2, 104, 560, 58, INKC, 5); text(head, W / 2, 104, 40, CREAM);
     list.forEach((id, i) => drawCard(id, i, (show === me ? v.sel : s.hov[show]) === i + 1 && took < 0, took === i, took >= 0 && took !== i, show, mine && !v.touch, s.t));
     rolls = !!mine && took < 0 && s.rr[me] > 0;
-    if (mine && took < 0) outlined(v.touch ? '한 번 눌러 고르고, 한 번 더 누르면 결정' : '마우스로 클릭하거나 숫자 1~5', W / 2, 631, 17, INKC, CREAM, 4, SANS);
+    outlined(mine && took < 0 ? `${sub}. ${v.touch ? '한 번 누르면 고르고, 한 번 더 누르면 결정' : '클릭하거나 숫자 1~5'}` : sub, W / 2, 622, 21, INKC, CREAM, 5, SANS);
     if (rolls) { const hot = !v.touch && rerollAt(v.mx, v.my); c.fillStyle = INKC; rr(RB.x, RB.y, RB.w, RB.h, 16); c.fill(); c.fillStyle = hot ? '#ffe9a0' : '#fff6e2'; rr(RB.x + 3, RB.y + 3, RB.w - 6, RB.h - 9, 13); c.fill(); Art.icon(c, 'dice', RB.x + 32, RB.y + 23, 36, 0); text(v.touch ? '한 번 바꾸기' : '한 번 바꾸기 (R)', RB.x + 142, RB.y + 23, 23, INKC); }
   }
 
@@ -2828,7 +2834,7 @@ const Render = (() => {
     if (arena && s.hz > 0) drawHaze(s.hz);
     if (flash > .02) { c.fillStyle = `rgba(255,250,236,${flash})`; c.fillRect(0, 0, W, H); }
     if (pain > .03) { pain *= Math.pow(.9, dt); const g = c.createRadialGradient(W / 2, H / 2, 330, W / 2, H / 2, 760); g.addColorStop(0, 'rgba(200,20,10,0)'); g.addColorStop(1, `rgba(200,20,10,${.75 * pain})`); c.fillStyle = g; c.fillRect(0, 0, W, H); }
-    if (v.demo) return;
+    if (v.demo || arena) hideCards(); if (v.demo) return;
     if (arena) {
       if (s.ph === PH_COUNT) { const n = s.falls[0] + s.falls[1]; stroke(W / 2, 196, 520, 84, INKC, 9); text(`${s.bout + 1}판 ${ORD[n]} 합`, W / 2, 196, 54, CREAM); outlined(MAPS[s.map].name, W / 2, 262, 26, INKC, CREAM, 5); if (s.rule) { c.save(); c.translate(W / 2, 330); c.rotate(-.015); stroke(0, 0, 560, 74, '#8a5a00', 23); text(`특별한 판: ${RULES[s.rule][0]}`, 0, 0, 40, '#ffe9a0'); c.restore(); outlined(RULES[s.rule][1], W / 2, 386, 22, INKC, CREAM, 5, SANS); } }
       goT -= dt; if (goT > 0) { c.globalAlpha = Math.min(1, goT / 18); const k = Math.max(0, goT - 42) * 9; outlined('시작!', W / 2, 210, 100 + k, COL[0], CREAM, 12); c.globalAlpha = 1; }
@@ -2837,8 +2843,8 @@ const Render = (() => {
       floodT -= dt; if (floodT > 0) { c.globalAlpha = Math.min(1, floodT / 30); stroke(W / 2, 168, 560, 70, INKC, 14); text('먹물이 차오른다!', W / 2, 168, 44, CREAM); c.globalAlpha = 1; }
       if (s.ph === PH_KO) { const u = clamp((90 - s.t) / 9, 0, 1), w = s.win; if (u > 0) { c.save(); c.translate(W / 2, 210); c.rotate(-.04); c.scale(2.6 - 1.6 * u, 2.6 - 1.6 * u); c.globalAlpha = u; stroke(0, 0, 560, 104, w < 0 ? INKC : COLD[w], 21); text(w < 0 ? '비겼다!' : `${v.names[w]} 승!`, 0, 0, 70, CREAM); c.restore(); } }
       if (s.ph === PH_OVER) drawOver(v);
-    } else drawDraft(v);
-    drawHud(v); drawTip(v);
+    } else overlay(v);
+    drawHud(v); if (arena) drawTip(v);
     if (v.cross && mark > 0) for (const [w, col] of [[9, INKC], [5, '#ffd21f']]) { const g = 13 + mark * .5; c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); for (const [a, b] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { c.moveTo(v.mx + a * g, v.my + b * g); c.lineTo(v.mx + a * (g + 11), v.my + b * (g + 11)); } c.stroke(); }
     if (v.cross) for (const [w, col] of [[6, CREAM], [2.8, COL[v.me]]]) { const x = v.mx, y = v.my, g = 9 + swing[v.me] * 7; c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { c.moveTo(x + a * g, y + b * g); c.lineTo(x + a * (g + 9), y + b * (g + 9)); } c.stroke(); c.beginPath(); c.arc(x, y, 1.6, 0, 7); c.stroke(); }
   }
@@ -3194,25 +3200,29 @@ const Render = (() => {
   for (const t of QUICK) { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => send(t); $('quick').append(b); }
 
   /* ---------- 부적 도감 ---------- */
-  const chosen = []; let kind = '';
+  const chosen = []; let kind = '', order = 'high';
+  // 부적 글: 효과 한 문장과 수치 줄. 도감과 상자가 같이 쓴다
+  const words = (k) => { const d = el('span', 'say', k.d), u = el('span', 'nums'); for (const q of k.s) { const [a, b] = q.slice(1).split('|'), r = el('span', q[0] === '+' ? 'good' : 'bad', a); r.append(el('b', '', b)); u.append(r); } return [d, u]; };
   // 도감 그림은 처음 한 번만, 한 프레임에 몇 장씩 그린다(느린 휴대폰에서 멈칫하지 않게)
   const arts = [], todo = []; let drawing = false;
   const paintSome = () => { const t = performance.now(); while (todo.length && performance.now() - t < 12) { const i = todo.shift(); pic(200, 150, x => Art.card(x, i, 200, 150), arts[i]); arts[i].style.width = arts[i].style.height = ''; } drawing = todo.length > 0; if (drawing) requestAnimationFrame(paintSome); };
   const artOf = (i) => { if (!arts[i]) { arts[i] = document.createElement('canvas'); arts[i].className = 'pic'; arts[i].width = 200; arts[i].height = 150; todo.push(i); if (!drawing) { drawing = true; requestAnimationFrame(paintSome); } } return arts[i]; };
   function drawBook() {
-    $('bookList').textContent = '';
-    CARDS.forEach((k, i) => {
-      if (kind && k.t !== kind) return;
-      const b = document.createElement('button'), g = artOf(i), n = document.createElement('b'), d = document.createElement('span'), at = chosen.indexOf(i);
-      b.className = Shop.has(prof.shop, k.id) ? 'charm' : 'charm no'; b.dataset.t = k.t; b.setAttribute('aria-pressed', at >= 0); n.textContent = k.n; k.d.forEach((l, j) => { if (j) d.append(document.createElement('br')); d.append(l); }); b.append(g, n, d); if (!Shop.has(prof.shop, k.id)) { const gr = Shop.grade(k.id); b.append(el('i', 'g' + gr, Shop.GRADE[gr] + ' 상자')); }
+    const L = $('bookList'), list = CARDS.map((k, i) => i).filter(i => !kind || CARDS[i].t === kind); L.textContent = '';
+    if (order === 'name') list.sort((a, b) => CARDS[a].n.localeCompare(CARDS[b].n, 'ko')); else list.sort((a, b) => (order === 'high' ? 1 : -1) * (CARDS[b].g - CARDS[a].g) || a - b);
+    let g0 = -1; for (const i of list) {
+      const k = CARDS[i], own = Shop.has(prof.shop, k.id), b = el('button', `charm r${k.g}${own ? '' : ' no'}`);
+      if (order !== 'name' && k.g !== g0) { g0 = k.g; const all = list.filter(q => CARDS[q].g === g0); L.append(el('h3', 'grade r' + g0, `${Shop.GRADE[g0]} ${all.filter(q => Shop.has(prof.shop, CARDS[q].id)).length}/${all.length}`)); }
+      b.dataset.t = k.t; b.setAttribute('aria-pressed', chosen.includes(i)); b.append(artOf(i), el('b', 'name', k.n), ...words(k), el('i', 'g' + k.g, Shop.GRADE[k.g] + (own ? '' : ' 상자')));
       b.onclick = () => { const p = chosen.indexOf(i); if (p >= 0) chosen.splice(p, 1); else if (chosen.length < 6) chosen.push(i); b.setAttribute('aria-pressed', chosen.includes(i)); count(); };
-      $('bookList').append(b);
-    });
+      L.append(b);
+    }
+    document.querySelectorAll('#sorts button').forEach(b => b.setAttribute('aria-pressed', b.dataset.o === order));
     document.querySelectorAll('#kinds button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === kind)); count();
   }
-  const count = () => { $('try').disabled = !chosen.length; $('try').textContent = chosen.length ? `고른 ${chosen.length}장으로 연습하기` : '부적을 눌러 고르세요'; };
+  const count = () => { $('try').hidden = !chosen.length; $('try').textContent = `고른 ${chosen.length}장으로 연습하기`; };
   $('openBook').onclick = () => { $('bookTitle').textContent = `부적 도감 ${CARDS.length - Shop.left(prof.shop).length}/${CARDS.length}`; drawBook(); show('book'); $('book').scrollTop = 0; }; $('closeBook').onclick = () => show('menu'); $('try').onclick = () => startTrial(chosen);
-  document.querySelectorAll('#kinds button').forEach(b => b.onclick = () => { kind = b.dataset.k; drawBook(); });
+  document.querySelectorAll('#kinds button').forEach(b => b.onclick = () => { kind = b.dataset.k; drawBook(); }); document.querySelectorAll('#sorts button').forEach(b => b.onclick = () => { order = b.dataset.o; drawBook(); $('book').scrollTop = 0; });
   $('ver').textContent = '버전 ' + NET_VERSION;
 
   setInterval(() => {
@@ -3247,7 +3257,7 @@ const Render = (() => {
   let lootT = 0;
   function openBox() {
     Sound.init(); const got = Shop.open(prof.shop); if (!got) return; save(); const A = $('artLoot'); $('lootCards').textContent = ''; $('lootActs').style.visibility = 'hidden'; pic(200, 170, x => Art.chest(x, 100, 98, 170, 0), A); show('loot'); A.classList.remove('shake'); void A.offsetWidth; A.classList.add('shake'); clearTimeout(lootT);
-    lootT = setTimeout(() => { A.classList.remove('shake'); pic(200, 170, x => Art.chest(x, 100, 112, 150, 1), A); Sound.play('chest'); got.forEach((id, i) => { const k = CARDS.find(c => c.id === id), g = Shop.grade(id), d = el('div', 'got g' + g); d.style.animationDelay = i * .22 + 's'; d.append(pic(200, 150, x => Art.card(x, CARDS.indexOf(k), 200, 150)), el('b', '', k.n), el('em', '', Shop.GRADE[g]), el('span', '', k.d.join(' '))); $('lootCards').append(d); }); if (got.some(id => Shop.grade(id) === 2)) { Sound.play('rankup'); buzz(150); } const p = prof.shop, more = Shop.left(p).length && (p.box > 0 || p.c >= Shop.PRICE); $('lootMore').hidden = !more; $('lootMore').textContent = p.box > 0 ? `하나 더 열기 (${p.box}개)` : `엽전 ${Shop.PRICE}에 하나 더`; $('lootActs').style.visibility = ''; }, 560);
+    lootT = setTimeout(() => { A.classList.remove('shake'); pic(200, 170, x => Art.chest(x, 100, 112, 150, 1), A); Sound.play('chest'); got.forEach((id, i) => { const k = CARDS.find(c => c.id === id), g = Shop.grade(id), d = el('div', 'got g' + g); d.style.animationDelay = i * .22 + 's'; d.append(pic(200, 150, x => Art.card(x, CARDS.indexOf(k), 200, 150)), el('b', 'name', k.n), el('em', '', Shop.GRADE[g]), ...words(k)); $('lootCards').append(d); }); if (got.some(id => Shop.grade(id) === 2)) { Sound.play('rankup'); buzz(150); } const p = prof.shop, more = Shop.left(p).length && (p.box > 0 || p.c >= Shop.PRICE); $('lootMore').hidden = !more; $('lootMore').textContent = p.box > 0 ? `하나 더 열기 (${p.box}개)` : `엽전 ${Shop.PRICE}에 하나 더`; $('lootActs').style.visibility = ''; }, 560);
   }
   $('openBox').onclick = $('lootMore').onclick = openBox; $('lootOk').onclick = () => $('openShop').onclick();
   document.querySelectorAll('.closer').forEach(b => b.onclick = () => show('menu'));
